@@ -1,0 +1,54 @@
+esp32-wroom:
+  type: web
+  title: "Espressif Systems. ESP32-WROOM-32 Datasheet"
+  url: https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf
+
+mfrc522:
+  type: web
+  title: "NXP Semiconductors. MFRC522: Standard performance MIFARE and NTAG frontend. Product data sheet"
+  url: https://www.nxp.com/docs/en/data-sheet/MFRC522.pdf
+
+mifare-classic:
+  type: web
+  title: "NXP Semiconductors. MIFARE Classic EV1 1K: Mainstream contactless smart card IC"
+  url: https://www.nxp.com/products/MF1S50YYX_V1
+
+srd-05vdc:
+  type: web
+  title: "Ningbo Songle Relay. SRD-05VDC-SL-C: Power relay"
+  url: https://www.circuitbasics.com/wp-content/uploads/2015/11/SRD-05VDC-SL-C-Datasheet.pdf
+
+transistor-2n2222a:
+  type: web
+  title: "2N2222A: NPN Silicon Epitaxial Planar Transistor. Datasheet"
+  url: https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6168/2N2222A.pdf
+
+diode-1n4007:
+  type: web
+  title: "Vishay General Semiconductor. 1N4001 thru 1N4007: General Purpose Plastic Rectifier"
+  url: https://www.vishay.com/docs/88503/1n4001.pdf
+
+aspnet-webapi:
+  type: web
+  title: "Microsoft. Create web APIs with ASP.NET Core"
+  url: https://learn.microsoft.com/en-us/aspnet/core/web-api/
+
+postgresql:
+  type: web
+  title: "The PostgreSQL Global Development Group. PostgreSQL Documentation"
+  url: https://www.postgresql.org/docs/
+
+arduino-esp32:
+  type: web
+  title: "Espressif Systems. Arduino-ESP32 documentation"
+  url: https://docs.espressif.com/projects/arduino-esp32/en/latest/
+
+platformio:
+  type: web
+  title: "PlatformIO. Professional collaborative platform for embedded development"
+  url: https://platformio.org/
+
+stp:
+  type: web
+  title: "СТП 01-2024. Дипломные проекты (работы). Общие требования"
+  url: https://www.bsuir.by/m/12_100229_1_185586.pdf
