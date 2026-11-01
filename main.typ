@@ -6,8 +6,6 @@
 
 #show: template
 
-
-
 #outline()
 
 #include "document/introduction.typ"
@@ -40,6 +38,11 @@
   "обязательное",
   "Принципиальная электрическая схема устройства",
 ) <principal-electrical-scheme>
+
+#appendix(
+  "обязательное",
+  "Перечень элементов принципиальной электрической схемы устройства",
+) <element-list>
 
 #appendix(
   "обязательное",
