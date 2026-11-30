@@ -1,2 +1,2 @@
-#import "@preview/typo-stp:0.1.1": conclusion
+#import "@preview/typo-stp:0.2.1": conclusion
 #conclusion
