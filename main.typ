@@ -49,6 +49,8 @@
   "Листинг исходного кода",
 ) <source-code>
 
+#include "document/source-code.typ"
+
 #appendix(
   "обязательное",
   "Ведомость документов",
