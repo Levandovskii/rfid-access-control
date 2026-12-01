@@ -5,10 +5,12 @@
 #include <Arduino.h>
 
 AccessController::AccessController(RfidReader& reader, Indicator& indicator, Lock& lock,
+                                   AccessCache& cache, OfflineJournal& journal,
                                    QueueHandle_t requestQueue, QueueHandle_t resultQueue,
                                    QueueHandle_t commandQueue, QueueHandle_t statusQueue)
-    : m_reader(reader), m_indicator(indicator), m_lock(lock), m_requestQueue(requestQueue),
-      m_resultQueue(resultQueue), m_commandQueue(commandQueue), m_statusQueue(statusQueue) {
+    : m_reader(reader), m_indicator(indicator), m_lock(lock), m_cache(cache), m_journal(journal),
+      m_requestQueue(requestQueue), m_resultQueue(resultQueue), m_commandQueue(commandQueue),
+      m_statusQueue(statusQueue) {
 }
 
 void AccessController::update() {
@@ -36,7 +38,7 @@ void AccessController::handleCard() {
 
     NetworkStatus status{};
     if (xQueuePeek(m_statusQueue, &status, 0) != pdTRUE || !status.wifiConnected) {
-        m_indicator.showError();
+        handleOffline(uid->value);
         return;
     }
 
@@ -51,7 +53,7 @@ void AccessController::handleCard() {
     std::strncpy(request.uid, uid->value, UID_TEXT_CAPACITY - 1);
     if (xQueueSend(m_requestQueue, &request, 0) != pdTRUE) {
         Serial.println("Access request queue is full");
-        m_indicator.showError();
+        handleOffline(uid->value);
         return;
     }
 
@@ -87,6 +89,27 @@ void AccessController::handleResult() {
         break;
     case AccessStatus::UNAVAILABLE:
         Serial.println("Access unavailable");
+        handleOffline(m_pendingUid);
+        break;
+    }
+}
+
+void AccessController::handleOffline(const char* uid) {
+    switch (m_cache.check(uid)) {
+    case CacheResult::ALLOWED:
+        Serial.println("Offline access granted");
+        m_journal.add(uid, OfflineDecision::ALLOWED, OfflineReason::LOCAL_ALLOWED);
+        m_lock.open(config::UNLOCK_DURATION_MS);
+        m_indicator.showGranted();
+        break;
+    case CacheResult::DENIED:
+        Serial.println("Offline access denied");
+        m_journal.add(uid, OfflineDecision::DENIED, OfflineReason::UNKNOWN_UID);
+        m_indicator.showDenied();
+        break;
+    case CacheResult::UNAVAILABLE:
+        Serial.println("Offline cache unavailable");
+        m_journal.add(uid, OfflineDecision::ERROR, OfflineReason::CACHE_UNAVAILABLE);
         m_indicator.showError();
         break;
     }
@@ -119,6 +142,6 @@ void AccessController::handleTimeout() {
     if (m_waiting && !m_timeout.isRunning()) {
         m_waiting = false;
         Serial.println("Access response timeout");
-        m_indicator.showError();
+        handleOffline(m_pendingUid);
     }
 }

@@ -1,6 +1,10 @@
 #include "ApiClient.h"
 
+#include <algorithm>
+
 #include <ArduinoJson.h>
+
+#include "Crypto.h"
 
 namespace {
 
@@ -76,6 +80,89 @@ PollResult ApiClient::pollCommand() {
         .status = PollStatus::COMMAND,
         .command = {.id = id, .type = type, .durationMs = durationMs},
     };
+}
+
+AccessListStatus ApiClient::fetchAccessList(const char* currentVersion, AccessListData& out) {
+    String path = "/api/device/access-list";
+    if (currentVersion != nullptr && currentVersion[0] != '\0') {
+        path += "?currentVersion=";
+        path += currentVersion;
+    }
+
+    HTTPClient http;
+    if (!prepare(http, path)) {
+        return AccessListStatus::FAILED;
+    }
+    const int statusCode = http.GET();
+    const String payload = statusCode == HTTP_CODE_OK ? http.getString() : String();
+    http.end();
+    if (statusCode == HTTP_CODE_NO_CONTENT) {
+        return AccessListStatus::NOT_MODIFIED;
+    }
+    if (statusCode != HTTP_CODE_OK) {
+        Serial.printf("Access list failed, HTTP %d\n", statusCode);
+        return AccessListStatus::FAILED;
+    }
+
+    JsonDocument response;
+    if (deserializeJson(response, payload)) {
+        Serial.println("Access list failed, invalid JSON");
+        return AccessListStatus::FAILED;
+    }
+    const char* version = response["version"].as<const char*>();
+    if (version == nullptr ||
+        !crypto::hexToBytes(version, out.version.data(), out.version.size())) {
+        Serial.println("Access list failed, invalid version");
+        return AccessListStatus::FAILED;
+    }
+
+    JsonArray hashes = response["hashes"].as<JsonArray>();
+    if (hashes.isNull() || hashes.size() > ACCESS_LIST_MAX) {
+        Serial.println("Access list failed, invalid hash array");
+        return AccessListStatus::FAILED;
+    }
+
+    out.count = 0;
+    for (JsonVariant value : hashes) {
+        const char* hex = value.as<const char*>();
+        if (hex == nullptr || !crypto::hexToBytes(hex, out.hashes[out.count].data(), HASH_SIZE)) {
+            Serial.println("Access list failed, invalid hash");
+            return AccessListStatus::FAILED;
+        }
+        ++out.count;
+    }
+    std::sort(out.hashes.begin(), out.hashes.begin() + out.count);
+    return AccessListStatus::UPDATED;
+}
+
+EventUploadStatus ApiClient::sendEvents(const char* bootId, uint32_t sentUptimeMs,
+                                        const OfflineEvent* events, std::size_t count) {
+    JsonDocument request;
+    request["bootId"] = bootId;
+    request["sentUptimeMs"] = sentUptimeMs;
+    JsonArray items = request["events"].to<JsonArray>();
+    for (std::size_t i = 0; i < count; ++i) {
+        JsonObject item = items.add<JsonObject>();
+        item["eventId"] = events[i].eventId;
+        item["uid"] = events[i].uid;
+        item["decision"] = offlineDecisionName(events[i].decision);
+        item["reason"] = offlineReasonName(events[i].reason);
+        item["uptimeMs"] = events[i].uptimeMs;
+    }
+
+    String body;
+    serializeJson(request, body);
+    HTTPClient http;
+    if (!prepare(http, "/api/device/events")) {
+        return EventUploadStatus::FAILED;
+    }
+    const int statusCode = http.POST(body);
+    http.end();
+    if (statusCode != HTTP_CODE_OK) {
+        Serial.printf("Event upload failed, HTTP %d\n", statusCode);
+        return EventUploadStatus::FAILED;
+    }
+    return EventUploadStatus::OK;
 }
 
 bool ApiClient::prepare(HTTPClient& http, const String& path) {

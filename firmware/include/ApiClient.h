@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 
@@ -7,7 +8,9 @@
 #include <HTTPClient.h>
 #include <WiFiClient.h>
 
+#include "AccessList.h"
 #include "Config.h"
+#include "OfflineJournal.h"
 
 enum class CheckStatus {
     ALLOWED,
@@ -37,11 +40,25 @@ struct PollResult {
     Command command;
 };
 
+enum class AccessListStatus {
+    UPDATED,
+    NOT_MODIFIED,
+    FAILED,
+};
+
+enum class EventUploadStatus {
+    OK,
+    FAILED,
+};
+
 class ApiClient {
   public:
     explicit ApiClient(const ServerSettings& settings);
     [[nodiscard]] CheckResult checkAccess(const String& uid);
     [[nodiscard]] PollResult pollCommand();
+    [[nodiscard]] AccessListStatus fetchAccessList(const char* currentVersion, AccessListData& out);
+    [[nodiscard]] EventUploadStatus sendEvents(const char* bootId, uint32_t sentUptimeMs,
+                                               const OfflineEvent* events, std::size_t count);
 
   private:
     bool prepare(HTTPClient& http, const String& path);

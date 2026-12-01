@@ -6,6 +6,7 @@
 #include <freertos/queue.h>
 #include <freertos/task.h>
 
+#include "AccessCache.h"
 #include "AccessController.h"
 #include "ApiClient.h"
 #include "AppMessages.h"
@@ -13,6 +14,7 @@
 #include "Indicator.h"
 #include "Lock.h"
 #include "NetworkService.h"
+#include "OfflineJournal.h"
 #include "RfidReader.h"
 #include "Secrets.h"
 #include "WifiConnection.h"
@@ -24,6 +26,8 @@ Indicator indicator(config::INDICATOR_PINS);
 Lock lock(config::RELAY_PIN);
 WifiConnection wifi(secrets::WIFI);
 ApiClient api(secrets::SERVER);
+AccessCache cache;
+OfflineJournal journal;
 
 QueueHandle_t requestQueue = nullptr;
 QueueHandle_t resultQueue = nullptr;
@@ -80,10 +84,19 @@ void setup() {
         return;
     }
 
-    controller = std::make_unique<AccessController>(
-        reader, indicator, lock, requestQueue, resultQueue, commandQueue, statusQueue);
+    cache.begin(secrets::SERVER.deviceId);
+    journal.begin();
+    controller = std::make_unique<AccessController>(reader,
+                                                    indicator,
+                                                    lock,
+                                                    cache,
+                                                    journal,
+                                                    requestQueue,
+                                                    resultQueue,
+                                                    commandQueue,
+                                                    statusQueue);
     network = std::make_unique<NetworkService>(
-        wifi, api, requestQueue, resultQueue, commandQueue, statusQueue);
+        wifi, api, cache, journal, requestQueue, resultQueue, commandQueue, statusQueue);
 
     if (xTaskCreatePinnedToCore(controlTask, "control", 6144, nullptr, 3, nullptr, 1) != pdPASS) {
         Serial.println("Control task creation failed");

@@ -27,3 +27,7 @@ bool Interval::isDue() {
     m_lastMs = nowMs;
     return true;
 }
+
+void Interval::reset() {
+    m_lastMs = millis();
+}
