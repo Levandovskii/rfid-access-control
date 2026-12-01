@@ -18,6 +18,9 @@ dotnet ef database update --project src/RfidAccess.Server --startup-project src/
 dotnet run --project src/RfidAccess.Server
 ```
 
+The server listens on `0.0.0.0:5155` so the ESP32 can reach it over the local network.
+In `Secrets.h` set `baseUrl` to the PC address, for example `http://192.168.1.10:5155`.
+
 Swagger UI: <http://localhost:5155/swagger>
 
 ## Demo data
