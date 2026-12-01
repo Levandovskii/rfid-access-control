@@ -45,11 +45,28 @@
 ) <element-list>
 
 #appendix(
+  "справочное",
+  "Дерево проектов",
+) <project-tree>
+
+#include "document/project-tree.typ"
+
+#appendix(
   "обязательное",
   "Листинг исходного кода",
 ) <source-code>
 
 #include "document/source-code.typ"
+
+#appendix(
+  "справочное",
+  "ER-диаграмма базы данных",
+) <db-er>
+
+#figure(
+  image("document/images/pgadmin-er.png", width: 100%),
+  caption: [ER-диаграмма базы данных в pgAdmin],
+) <fig-er>
 
 #appendix(
   "обязательное",
