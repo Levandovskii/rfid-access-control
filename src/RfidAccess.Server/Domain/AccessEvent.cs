@@ -13,5 +13,8 @@ public class AccessEvent
     public bool Allowed { get; set; }
     public string Reason { get; set; } = string.Empty;
     public string Source { get; set; } = string.Empty;
+    public string? DeviceBootId { get; set; }
+    public long? DeviceEventId { get; set; }
+    public long? DeviceUptimeMs { get; set; }
     public DateTimeOffset CreatedAtUtc { get; set; }
 }

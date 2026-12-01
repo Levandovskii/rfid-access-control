@@ -39,8 +39,18 @@ namespace RfidAccess.Server.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("DeviceBootId")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<long?>("DeviceEventId")
+                        .HasColumnType("bigint");
+
                     b.Property<int>("DeviceId")
                         .HasColumnType("integer");
+
+                    b.Property<long?>("DeviceUptimeMs")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Reason")
                         .IsRequired()
@@ -68,6 +78,10 @@ namespace RfidAccess.Server.Data.Migrations
 
                     b.HasIndex("DeviceId", "CreatedAtUtc");
 
+                    b.HasIndex("DeviceId", "DeviceBootId", "DeviceEventId")
+                        .IsUnique()
+                        .HasFilter("\"DeviceEventId\" IS NOT NULL");
+
                     b.ToTable("AccessEvents");
                 });
 
@@ -78,6 +92,9 @@ namespace RfidAccess.Server.Data.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DeviceId")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
@@ -92,6 +109,8 @@ namespace RfidAccess.Server.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DeviceId");
+
                     b.HasIndex("Uid")
                         .IsUnique();
 
@@ -103,13 +122,23 @@ namespace RfidAccess.Server.Data.Migrations
                         new
                         {
                             Id = 1,
+                            DeviceId = 1,
                             IsActive = true,
-                            Uid = "04A1B2C3",
+                            Uid = "1467808E",
                             UserId = 1
                         },
                         new
                         {
                             Id = 2,
+                            DeviceId = 1,
+                            IsActive = true,
+                            Uid = "AB672D54",
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            DeviceId = 1,
                             IsActive = false,
                             Uid = "04DEADBE",
                             UserId = 2
@@ -256,11 +285,19 @@ namespace RfidAccess.Server.Data.Migrations
 
             modelBuilder.Entity("RfidAccess.Server.Domain.Card", b =>
                 {
+                    b.HasOne("RfidAccess.Server.Domain.Device", "Device")
+                        .WithMany("Cards")
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("RfidAccess.Server.Domain.User", "User")
                         .WithMany("Cards")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Device");
 
                     b.Navigation("User");
                 });
@@ -278,6 +315,8 @@ namespace RfidAccess.Server.Data.Migrations
 
             modelBuilder.Entity("RfidAccess.Server.Domain.Device", b =>
                 {
+                    b.Navigation("Cards");
+
                     b.Navigation("Commands");
                 });
 

@@ -27,8 +27,9 @@ Swagger UI: <http://localhost:5155/swagger>
 | Device | `door-1` |
 | Device key | `dev-key` |
 | Admin key | set through user-secrets |
-| Allowed card | `04A1B2C3` |
+| Allowed cards | `1467808E`, `AB672D54` |
 | Inactive card | `04DEADBE` |
+| Unknown card | `A9BDC1B9` |
 
 ## Endpoints
 
@@ -36,8 +37,12 @@ Swagger UI: <http://localhost:5155/swagger>
 | --- | --- | --- |
 | `POST` | `/api/access/check` | `X-Api-Key` |
 | `GET` | `/api/device/commands?deviceId=door-1` | `X-Api-Key` |
+| `GET` | `/api/device/access-list` | `X-Api-Key` |
+| `POST` | `/api/device/events` | `X-Api-Key` |
 | `POST` | `/api/devices/door-1/open` | `X-Admin-Key` |
 | `GET` | `/api/health` | none |
+
+A card belongs to exactly one device. The access list contains only cards bound to the authenticated device.
 
 ## Examples
 
@@ -45,7 +50,7 @@ Swagger UI: <http://localhost:5155/swagger>
 curl -X POST http://localhost:5155/api/access/check \
   -H 'Content-Type: application/json' \
   -H 'X-Api-Key: dev-key' \
-  -d '{"deviceId":"door-1","uid":"04A1B2C3"}'
+  -d '{"deviceId":"door-1","uid":"1467808E"}'
 
 curl 'http://localhost:5155/api/device/commands?deviceId=door-1' \
   -H 'X-Api-Key: dev-key'
@@ -54,4 +59,12 @@ curl -X POST http://localhost:5155/api/devices/door-1/open \
   -H 'Content-Type: application/json' \
   -H 'X-Admin-Key: dev-admin-key' \
   -d '{"durationMs":3000}'
+
+curl 'http://localhost:5155/api/device/access-list' \
+  -H 'X-Api-Key: dev-key'
+
+curl -X POST http://localhost:5155/api/device/events \
+  -H 'Content-Type: application/json' \
+  -H 'X-Api-Key: dev-key' \
+  -d '{"bootId":"0123456789abcdef","sentUptimeMs":9000,"events":[{"eventId":1,"uid":"1467808E","decision":"allowed","reason":"local_allowed","uptimeMs":1000}]}'
 ```

@@ -26,6 +26,20 @@ public static class DeviceEndpoints
             .Produces(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status401Unauthorized);
 
+        group.MapGet("/device/access-list", GetAccessListAsync)
+            .WithName("GetAccessList")
+            .Produces<AccessListResponse>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status409Conflict);
+
+        group.MapPost("/device/events", PostEventsAsync)
+            .WithName("PostDeviceEvents")
+            .Produces<DeviceEventBatchResponse>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status409Conflict);
+
         return app;
     }
 
@@ -79,5 +93,50 @@ public static class DeviceEndpoints
         return command is null
             ? Results.NoContent()
             : Results.Ok(new CommandResponse(command.Id, command.Type, command.DurationMs));
+    }
+
+    private static async Task<IResult> GetAccessListAsync(
+        string? currentVersion,
+        HttpContext http,
+        AppDbContext db,
+        AccessListService accessListService,
+        CancellationToken cancellationToken)
+    {
+        var device = await DeviceAuthenticator.AuthenticateAsync(http.Request, db, cancellationToken);
+        if (device is null)
+        {
+            return Results.Unauthorized();
+        }
+
+        var result = await accessListService.GetAsync(device, currentVersion, cancellationToken);
+        if (result.TooMany)
+        {
+            return Results.Problem(
+                $"access list exceeds {AccessListService.MaxCards} cards",
+                statusCode: StatusCodes.Status409Conflict);
+        }
+
+        return result.NotModified
+            ? Results.NoContent()
+            : Results.Ok(result.Response);
+    }
+
+    private static async Task<IResult> PostEventsAsync(
+        DeviceEventBatchRequest request,
+        HttpContext http,
+        AppDbContext db,
+        DeviceEventService deviceEventService,
+        CancellationToken cancellationToken)
+    {
+        var device = await DeviceAuthenticator.AuthenticateAsync(http.Request, db, cancellationToken);
+        if (device is null)
+        {
+            return Results.Unauthorized();
+        }
+
+        var outcome = await deviceEventService.ProcessAsync(device, request, cancellationToken);
+        return outcome.Error is null
+            ? Results.Ok(outcome.Response)
+            : Results.Json(new { error = outcome.Error }, statusCode: outcome.StatusCode);
     }
 }

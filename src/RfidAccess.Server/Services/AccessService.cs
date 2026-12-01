@@ -19,10 +19,12 @@ public class AccessService(AppDbContext db, ILogger<AccessService> logger)
             .AsNoTracking()
             .FirstOrDefaultAsync(entry => entry.Uid == uid, cancellationToken);
 
-        var allowed = card is { IsActive: true, User.IsActive: true };
+        var allowed = card is { IsActive: true, User.IsActive: true, DeviceId: var deviceId }
+            && deviceId == device.Id;
         var reason = card switch
         {
             null => "unknown-card",
+            { DeviceId: var cardDeviceId } when cardDeviceId != device.Id => "wrong-device",
             { IsActive: false } => "inactive-card",
             { User.IsActive: false } => "inactive-user",
             _ => "allowed",

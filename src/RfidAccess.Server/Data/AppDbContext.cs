@@ -30,6 +30,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .WithMany(user => user.Cards)
                 .HasForeignKey(card => card.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(card => card.DeviceId);
+            entity.HasOne(card => card.Device)
+                .WithMany(device => device.Cards)
+                .HasForeignKey(card => card.DeviceId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<Device>(entity =>
@@ -46,7 +51,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(accessEvent => accessEvent.Uid).HasMaxLength(16).IsRequired();
             entity.Property(accessEvent => accessEvent.Reason).HasMaxLength(64).IsRequired();
             entity.Property(accessEvent => accessEvent.Source).HasMaxLength(16).IsRequired();
+            entity.Property(accessEvent => accessEvent.DeviceBootId).HasMaxLength(16);
             entity.HasIndex(accessEvent => new { accessEvent.DeviceId, accessEvent.CreatedAtUtc });
+            entity.HasIndex(accessEvent => new
+            {
+                accessEvent.DeviceId,
+                accessEvent.DeviceBootId,
+                accessEvent.DeviceEventId,
+            })
+                .IsUnique()
+                .HasFilter("\"DeviceEventId\" IS NOT NULL");
             entity.HasOne(accessEvent => accessEvent.Device)
                 .WithMany()
                 .HasForeignKey(accessEvent => accessEvent.DeviceId)
@@ -81,8 +95,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             new User { Id = 2, Name = "Заблокированный", IsActive = false });
 
         modelBuilder.Entity<Card>().HasData(
-            new Card { Id = 1, Uid = "04A1B2C3", UserId = 1, IsActive = true },
-            new Card { Id = 2, Uid = "04DEADBE", UserId = 2, IsActive = false });
+            new Card { Id = 1, Uid = "1467808E", UserId = 1, DeviceId = 1, IsActive = true },
+            new Card { Id = 2, Uid = "AB672D54", UserId = 1, DeviceId = 1, IsActive = true },
+            new Card { Id = 3, Uid = "04DEADBE", UserId = 2, DeviceId = 1, IsActive = false });
 
         modelBuilder.Entity<Device>().HasData(
             new Device

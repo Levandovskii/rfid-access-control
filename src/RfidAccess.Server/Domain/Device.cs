@@ -7,5 +7,6 @@ public class Device
     public string Name { get; set; } = string.Empty;
     public byte[] ApiKeyHash { get; set; } = [];
     public bool IsActive { get; set; } = true;
+    public ICollection<Card> Cards { get; set; } = [];
     public ICollection<Command> Commands { get; set; } = [];
 }

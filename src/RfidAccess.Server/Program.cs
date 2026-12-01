@@ -12,7 +12,9 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddScoped<AccessService>();
+builder.Services.AddScoped<AccessListService>();
 builder.Services.AddScoped<CommandService>();
+builder.Services.AddScoped<DeviceEventService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
