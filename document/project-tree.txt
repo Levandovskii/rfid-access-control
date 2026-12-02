@@ -1,89 +1,90 @@
-rfid-access-firmware
-|-- src
-|   |-- include
-|   |   |-- AccessCache.h
-|   |   |-- AccessController.h
-|   |   |-- AccessList.h
-|   |   |-- ApiClient.h
-|   |   |-- AppMessages.h
-|   |   |-- Config.h
-|   |   |-- Crypto.h
-|   |   |-- Indicator.h
-|   |   |-- Lock.h
-|   |   |-- NetworkService.h
-|   |   |-- OfflineJournal.h
-|   |   |-- RfidReader.h
-|   |   |-- Secrets.example.h
-|   |   |-- Timer.h
-|   |   `-- WifiConnection.h
-|   |-- src
-|   |   |-- AccessCache.cpp
-|   |   |-- AccessController.cpp
-|   |   |-- ApiClient.cpp
-|   |   |-- Crypto.cpp
-|   |   |-- Indicator.cpp
-|   |   |-- Lock.cpp
-|   |   |-- main.cpp
-|   |   |-- NetworkService.cpp
-|   |   |-- OfflineJournal.cpp
-|   |   |-- RfidReader.cpp
-|   |   |-- Timer.cpp
-|   |   `-- WifiConnection.cpp
-|   `-- platformio.ini
-|-- .clang-format
-|-- .clang-tidy
-|-- .gitignore
-`-- README.md
-rfid-access-server
-|-- src
-|   `-- RfidAccess.Server
-|       |-- Auth
-|       |   |-- AdminAuthenticator.cs
-|       |   |-- ApiKeyHasher.cs
-|       |   `-- DeviceAuthenticator.cs
-|       |-- Contracts
-|       |   |-- AccessCheckRequest.cs
-|       |   |-- AccessCheckResponse.cs
-|       |   |-- AccessListResponse.cs
-|       |   |-- CommandResponse.cs
-|       |   |-- DeviceEventBatchRequest.cs
-|       |   |-- DeviceEventBatchResponse.cs
-|       |   |-- DeviceEventRequest.cs
-|       |   `-- OpenRequest.cs
-|       |-- Data
-|       |   |-- Migrations
-|       |   |   |-- 20261201180157_InitialCreate.cs
-|       |   |   |-- 20261201180305_FixDemoUid.cs
-|       |   |   |-- 20261201213910_CardDeviceBinding.cs
-|       |   |   `-- 20261201214107_OfflineEvents.cs
-|       |   `-- AppDbContext.cs
-|       |-- Domain
-|       |   |-- AccessEvent.cs
-|       |   |-- Card.cs
-|       |   |-- Command.cs
-|       |   |-- Device.cs
-|       |   `-- User.cs
-|       |-- Endpoints
-|       |   |-- DeviceEndpoints.cs
-|       |   `-- OperatorEndpoints.cs
-|       |-- Properties
-|       |   `-- launchSettings.json
-|       |-- Services
-|       |   |-- AccessListHasher.cs
-|       |   |-- AccessListService.cs
-|       |   |-- AccessService.cs
-|       |   |-- CommandService.cs
-|       |   |-- DeviceEventService.cs
-|       |   `-- UidNormalizer.cs
-|       |-- appsettings.Development.json
-|       |-- appsettings.json
-|       |-- Program.cs
-|       |-- RfidAccess.Server.csproj
-|       `-- RfidAccess.Server.http
-|-- dotnet-tools.json
-|-- .editorconfig
-|-- .gitignore
-|-- README.md
-`-- RfidAccess.Server.slnx
+rfid-access-firmware/
+├── README.md
+└── src
+    ├── include
+    │   ├── AccessCache.h
+    │   ├── AccessController.h
+    │   ├── AccessList.h
+    │   ├── ApiClient.h
+    │   ├── AppMessages.h
+    │   ├── Config.h
+    │   ├── Crypto.h
+    │   ├── Indicator.h
+    │   ├── Lock.h
+    │   ├── NetworkService.h
+    │   ├── OfflineJournal.h
+    │   ├── RfidReader.h
+    │   ├── Secrets.example.h
+    │   ├── Secrets.h
+    │   ├── Timer.h
+    │   └── WifiConnection.h
+    ├── platformio.ini
+    └── src
+        ├── AccessCache.cpp
+        ├── AccessController.cpp
+        ├── ApiClient.cpp
+        ├── Crypto.cpp
+        ├── Indicator.cpp
+        ├── Lock.cpp
+        ├── main.cpp
+        ├── NetworkService.cpp
+        ├── OfflineJournal.cpp
+        ├── RfidReader.cpp
+        ├── Timer.cpp
+        └── WifiConnection.cpp
+rfid-access-server/
+├── dotnet-tools.json
+├── README.md
+├── RfidAccess.Server.slnx
+└── src
+    └── RfidAccess.Server
+        ├── appsettings.Development.json
+        ├── appsettings.json
+        ├── Auth
+        │   ├── AdminAuthenticator.cs
+        │   ├── ApiKeyHasher.cs
+        │   └── DeviceAuthenticator.cs
+        ├── Contracts
+        │   ├── AccessCheckRequest.cs
+        │   ├── AccessCheckResponse.cs
+        │   ├── AccessListResponse.cs
+        │   ├── CommandResponse.cs
+        │   ├── DeviceEventBatchRequest.cs
+        │   ├── DeviceEventBatchResponse.cs
+        │   ├── DeviceEventRequest.cs
+        │   └── OpenRequest.cs
+        ├── Data
+        │   ├── AppDbContext.cs
+        │   └── Migrations
+        │       ├── 20261201180157_InitialCreate.cs
+        │       ├── 20261201180157_InitialCreate.Designer.cs
+        │       ├── 20261201180305_FixDemoUid.cs
+        │       ├── 20261201180305_FixDemoUid.Designer.cs
+        │       ├── 20261201213910_CardDeviceBinding.cs
+        │       ├── 20261201213910_CardDeviceBinding.Designer.cs
+        │       ├── 20261201214107_OfflineEvents.cs
+        │       ├── 20261201214107_OfflineEvents.Designer.cs
+        │       └── AppDbContextModelSnapshot.cs
+        ├── Domain
+        │   ├── AccessEvent.cs
+        │   ├── Card.cs
+        │   ├── Command.cs
+        │   ├── Device.cs
+        │   └── User.cs
+        ├── Endpoints
+        │   ├── DeviceEndpoints.cs
+        │   └── OperatorEndpoints.cs
+        ├── Program.cs
+        ├── Properties
+        │   └── launchSettings.json
+        ├── RfidAccess.Server.csproj
+        ├── RfidAccess.Server.http
+        └── Services
+            ├── AccessListHasher.cs
+            ├── AccessListService.cs
+            ├── AccessService.cs
+            ├── CommandService.cs
+            ├── DeviceEventService.cs
+            └── UidNormalizer.cs
 
-15 directories, 72 files
+11 directories, 43 files
