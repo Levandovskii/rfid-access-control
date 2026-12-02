@@ -1,0 +1,63 @@
+﻿---
+Checks: >
+  -*,
+  bugprone-*,
+  performance-*,
+  modernize-*,
+  -modernize-use-trailing-return-type,
+  readability-*,
+  -readability-magic-numbers,
+  -readability-braces-around-statements,
+  readability-identifier-naming
+
+WarningsAsErrors: ''
+
+CheckOptions:
+  # Классы и типы
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.TypedefCase: CamelCase
+  readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.TemplateParameterCase: CamelCase
+
+  # Функции и методы
+  readability-identifier-naming.FunctionCase: camelCase
+  readability-identifier-naming.MethodCase: camelCase
+
+  # Локальные переменные и параметры функций
+  readability-identifier-naming.VariableCase: camelCase
+  readability-identifier-naming.ParameterCase: camelCase
+  readability-identifier-naming.ConstantParameterCase: camelCase
+  readability-identifier-naming.ConstantParameterPrefix: ''
+  readability-identifier-naming.LocalVariableCase: camelCase
+  readability-identifier-naming.ConstantLocalVariableCase: camelCase
+  readability-identifier-naming.ConstantLocalVariablePrefix: ''
+  readability-identifier-naming.LocalConstantCase: camelCase
+  readability-identifier-naming.LocalConstantPrefix: ''
+
+  # Публичные поля классов/структур
+  readability-identifier-naming.PublicMemberCase: camelCase
+
+  # Приватные поля (m_varName)
+  readability-identifier-naming.PrivateMemberPrefix: 'm_'
+  readability-identifier-naming.PrivateMemberCase: camelCase
+
+
+  # Защищённые поля (m_varName)
+  readability-identifier-naming.ProtectedMemberPrefix: 'm_'
+  readability-identifier-naming.ProtectedMemberCase: camelCase
+
+  # Статические константы и макросы
+  readability-identifier-naming.GlobalConstantCase: UPPER_CASE
+  readability-identifier-naming.ConstexprVariableCase: UPPER_CASE
+  readability-identifier-naming.ClassConstantCase: UPPER_CASE
+  readability-identifier-naming.EnumConstantCase: UPPER_CASE
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+
+  readability-identifier-naming.ConstantCase: UPPER_CASE
+
+  # Пространства имён
+  readability-identifier-naming.NamespaceCase: lower_case
+
+...

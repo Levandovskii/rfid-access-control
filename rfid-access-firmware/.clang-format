@@ -1,0 +1,41 @@
+﻿---
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++20
+
+# Отступы и табуляция
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+
+# Выравнивание указателей и ссылок по левому краю (Type* ptr, Type& ref)
+PointerAlignment: Left
+ReferenceAlignment: Left
+
+# Фигурные скобки прикреплены к строке (K&R/LLVM стиль)
+BreakBeforeBraces: Attach
+
+# Запрет схлопывания конструкций в одну строку
+AllowShortFunctionsOnASingleLine: None
+AllowShortLambdasOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+
+# Переносы аргументов и параметров вызовов/сигнатур
+BinPackArguments: false
+BinPackParameters: BinPack
+AlignAfterOpenBracket: true
+
+AlignEscapedNewlines: Left
+
+# Перенос после возвращаемого типа
+AlwaysBreakAfterReturnType: None
+PenaltyReturnTypeOnItsOwnLine: 1000
+
+# Ограничение длины строки и пробелы
+ColumnLimit: 100
+SpacesInAngles: Never
+SpaceBeforeParens: ControlStatements
+...

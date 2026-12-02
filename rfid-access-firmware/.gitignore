@@ -1,0 +1,10 @@
+.pio/
+.idea/
+.vscode/
+cmake-build-*/
+CMakeListsPrivate.txt
+firmware/include/Secrets.h
+__pycache__/
+
+# Secrets after moving sources under src/
+src/include/Secrets.h
