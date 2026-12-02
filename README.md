@@ -30,7 +30,7 @@ typst compile --root ../ main.typ main.pdf
 ## Прошивка
 
 ```bash
-cd rfid-access-firmware/src
+cd rfid-access-firmware
 test -f include/Secrets.h || cp include/Secrets.example.h include/Secrets.h
 # локальные Wi-Fi, baseUrl, deviceId и apiKey
 pio run

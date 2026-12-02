@@ -1,37 +1,37 @@
 rfid-access-firmware
+├── include
+│   ├── AccessCache.h
+│   ├── AccessController.h
+│   ├── AccessList.h
+│   ├── ApiClient.h
+│   ├── AppMessages.h
+│   ├── Config.h
+│   ├── Crypto.h
+│   ├── Indicator.h
+│   ├── Lock.h
+│   ├── NetworkService.h
+│   ├── OfflineJournal.h
+│   ├── RfidReader.h
+│   ├── Secrets.example.h
+│   ├── Timer.h
+│   └── WifiConnection.h
+├── platformio.ini
 ├── README.md
 └── src
-    ├── include
-    │   ├── AccessCache.h
-    │   ├── AccessController.h
-    │   ├── AccessList.h
-    │   ├── ApiClient.h
-    │   ├── AppMessages.h
-    │   ├── Config.h
-    │   ├── Crypto.h
-    │   ├── Indicator.h
-    │   ├── Lock.h
-    │   ├── NetworkService.h
-    │   ├── OfflineJournal.h
-    │   ├── RfidReader.h
-    │   ├── Secrets.example.h
-    │   ├── Timer.h
-    │   └── WifiConnection.h
-    ├── platformio.ini
-    └── src
-        ├── AccessCache.cpp
-        ├── AccessController.cpp
-        ├── ApiClient.cpp
-        ├── Crypto.cpp
-        ├── Indicator.cpp
-        ├── Lock.cpp
-        ├── main.cpp
-        ├── NetworkService.cpp
-        ├── OfflineJournal.cpp
-        ├── RfidReader.cpp
-        ├── Timer.cpp
-        └── WifiConnection.cpp
+    ├── AccessCache.cpp
+    ├── AccessController.cpp
+    ├── ApiClient.cpp
+    ├── Crypto.cpp
+    ├── Indicator.cpp
+    ├── Lock.cpp
+    ├── main.cpp
+    ├── NetworkService.cpp
+    ├── OfflineJournal.cpp
+    ├── RfidReader.cpp
+    ├── Timer.cpp
+    └── WifiConnection.cpp
 rfid-access-server
+├── Directory.Build.props
 ├── dotnet-tools.json
 ├── README.md
 ├── RfidAccess.Server.slnx
@@ -81,16 +81,18 @@ rfid-access-server
 │       │   └── launchSettings.json
 │       ├── RfidAccess.Server.csproj
 │       ├── RfidAccess.Server.http
-│       └── Services
-│           ├── AccessListHasher.cs
-│           ├── AccessListService.cs
-│           ├── AccessService.cs
-│           ├── CommandService.cs
-│           ├── DeviceEventService.cs
-│           └── UidNormalizer.cs
+│       ├── Services
+│       │   ├── AccessListHasher.cs
+│       │   ├── AccessListService.cs
+│       │   ├── AccessService.cs
+│       │   ├── CommandService.cs
+│       │   ├── DeviceEventService.cs
+│       │   └── UidNormalizer.cs
+│       └── Swagger
+│           └── ApiDocumentationOperationFilter.cs
 └── tests
     └── RfidAccess.Server.Tests
         ├── RfidAccess.Server.Tests.csproj
         └── UidNormalizerTests.cs
 
-17 directories, 77 files
+17 directories, 79 files

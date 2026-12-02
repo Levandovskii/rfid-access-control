@@ -5,6 +5,7 @@ using RfidAccess.Server.Auth;
 using RfidAccess.Server.Data;
 using RfidAccess.Server.Endpoints;
 using RfidAccess.Server.Services;
+using RfidAccess.Server.Swagger;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,6 +41,7 @@ builder.Services.AddSwaggerGen(options =>
         Description = "Ключ оператора.",
     });
     options.OperationFilter<ApiKeyOperationFilter>();
+    options.OperationFilter<ApiDocumentationOperationFilter>();
 });
 
 var app = builder.Build();
@@ -53,7 +55,8 @@ app.MapGet("/api/health", async (AppDbContext db, CancellationToken cancellation
             ? Results.Ok(new { status = "ok" })
             : Results.Json(new { status = "unavailable" }, statusCode: StatusCodes.Status503ServiceUnavailable);
     })
-    .WithTags("System");
+    .WithTags("System")
+    .Produces(StatusCodes.Status503ServiceUnavailable);
 
 app.MapDeviceEndpoints();
 app.MapOperatorEndpoints();

@@ -2,57 +2,57 @@
 
 #show raw: set text(size: 7.5pt, font: "Courier New")
 
-#source-text(path("../../rfid-access-firmware/src/include/AccessCache.h"), "Файл AccessCache.h")
+#source-text(path("../../rfid-access-firmware/include/AccessCache.h"), "Файл AccessCache.h")
 
-#source-text(path("../../rfid-access-firmware/src/include/AccessController.h"), "Файл AccessController.h")
+#source-text(path("../../rfid-access-firmware/include/AccessController.h"), "Файл AccessController.h")
 
-#source-text(path("../../rfid-access-firmware/src/include/AccessList.h"), "Файл AccessList.h")
+#source-text(path("../../rfid-access-firmware/include/AccessList.h"), "Файл AccessList.h")
 
-#source-text(path("../../rfid-access-firmware/src/include/ApiClient.h"), "Файл ApiClient.h")
+#source-text(path("../../rfid-access-firmware/include/ApiClient.h"), "Файл ApiClient.h")
 
-#source-text(path("../../rfid-access-firmware/src/include/AppMessages.h"), "Файл AppMessages.h")
+#source-text(path("../../rfid-access-firmware/include/AppMessages.h"), "Файл AppMessages.h")
 
-#source-text(path("../../rfid-access-firmware/src/include/Config.h"), "Файл Config.h")
+#source-text(path("../../rfid-access-firmware/include/Config.h"), "Файл Config.h")
 
-#source-text(path("../../rfid-access-firmware/src/include/Crypto.h"), "Файл Crypto.h")
+#source-text(path("../../rfid-access-firmware/include/Crypto.h"), "Файл Crypto.h")
 
-#source-text(path("../../rfid-access-firmware/src/include/Indicator.h"), "Файл Indicator.h")
+#source-text(path("../../rfid-access-firmware/include/Indicator.h"), "Файл Indicator.h")
 
-#source-text(path("../../rfid-access-firmware/src/include/Lock.h"), "Файл Lock.h")
+#source-text(path("../../rfid-access-firmware/include/Lock.h"), "Файл Lock.h")
 
-#source-text(path("../../rfid-access-firmware/src/include/NetworkService.h"), "Файл NetworkService.h")
+#source-text(path("../../rfid-access-firmware/include/NetworkService.h"), "Файл NetworkService.h")
 
-#source-text(path("../../rfid-access-firmware/src/include/OfflineJournal.h"), "Файл OfflineJournal.h")
+#source-text(path("../../rfid-access-firmware/include/OfflineJournal.h"), "Файл OfflineJournal.h")
 
-#source-text(path("../../rfid-access-firmware/src/include/RfidReader.h"), "Файл RfidReader.h")
+#source-text(path("../../rfid-access-firmware/include/RfidReader.h"), "Файл RfidReader.h")
 
-#source-text(path("../../rfid-access-firmware/src/include/Timer.h"), "Файл Timer.h")
+#source-text(path("../../rfid-access-firmware/include/Timer.h"), "Файл Timer.h")
 
-#source-text(path("../../rfid-access-firmware/src/include/WifiConnection.h"), "Файл WifiConnection.h")
+#source-text(path("../../rfid-access-firmware/include/WifiConnection.h"), "Файл WifiConnection.h")
 
-#source-text(path("../../rfid-access-firmware/src/src/AccessCache.cpp"), "Файл AccessCache.cpp")
+#source-text(path("../../rfid-access-firmware/src/AccessCache.cpp"), "Файл AccessCache.cpp")
 
-#source-text(path("../../rfid-access-firmware/src/src/AccessController.cpp"), "Файл AccessController.cpp")
+#source-text(path("../../rfid-access-firmware/src/AccessController.cpp"), "Файл AccessController.cpp")
 
-#source-text(path("../../rfid-access-firmware/src/src/ApiClient.cpp"), "Файл ApiClient.cpp")
+#source-text(path("../../rfid-access-firmware/src/ApiClient.cpp"), "Файл ApiClient.cpp")
 
-#source-text(path("../../rfid-access-firmware/src/src/Crypto.cpp"), "Файл Crypto.cpp")
+#source-text(path("../../rfid-access-firmware/src/Crypto.cpp"), "Файл Crypto.cpp")
 
-#source-text(path("../../rfid-access-firmware/src/src/Indicator.cpp"), "Файл Indicator.cpp")
+#source-text(path("../../rfid-access-firmware/src/Indicator.cpp"), "Файл Indicator.cpp")
 
-#source-text(path("../../rfid-access-firmware/src/src/Lock.cpp"), "Файл Lock.cpp")
+#source-text(path("../../rfid-access-firmware/src/Lock.cpp"), "Файл Lock.cpp")
 
-#source-text(path("../../rfid-access-firmware/src/src/NetworkService.cpp"), "Файл NetworkService.cpp")
+#source-text(path("../../rfid-access-firmware/src/NetworkService.cpp"), "Файл NetworkService.cpp")
 
-#source-text(path("../../rfid-access-firmware/src/src/OfflineJournal.cpp"), "Файл OfflineJournal.cpp")
+#source-text(path("../../rfid-access-firmware/src/OfflineJournal.cpp"), "Файл OfflineJournal.cpp")
 
-#source-text(path("../../rfid-access-firmware/src/src/RfidReader.cpp"), "Файл RfidReader.cpp")
+#source-text(path("../../rfid-access-firmware/src/RfidReader.cpp"), "Файл RfidReader.cpp")
 
-#source-text(path("../../rfid-access-firmware/src/src/Timer.cpp"), "Файл Timer.cpp")
+#source-text(path("../../rfid-access-firmware/src/Timer.cpp"), "Файл Timer.cpp")
 
-#source-text(path("../../rfid-access-firmware/src/src/WifiConnection.cpp"), "Файл WifiConnection.cpp")
+#source-text(path("../../rfid-access-firmware/src/WifiConnection.cpp"), "Файл WifiConnection.cpp")
 
-#source-text(path("../../rfid-access-firmware/src/src/main.cpp"), "Файл main.cpp")
+#source-text(path("../../rfid-access-firmware/src/main.cpp"), "Файл main.cpp")
 
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Program.cs"), "Файл Program.cs")
 
@@ -105,5 +105,7 @@
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Services/DeviceEventService.cs"), "Файл DeviceEventService.cs")
 
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Services/UidNormalizer.cs"), "Файл UidNormalizer.cs")
+
+#source-text(path("../../rfid-access-server/src/RfidAccess.Server/Swagger/ApiDocumentationOperationFilter.cs"), "Файл ApiDocumentationOperationFilter.cs")
 
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Data/AppDbContext.cs"), "Файл AppDbContext.cs")
