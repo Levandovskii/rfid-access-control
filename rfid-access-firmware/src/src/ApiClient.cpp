@@ -41,8 +41,12 @@ CheckResult ApiClient::checkAccess(const String& uid) {
         Serial.println("Access check failed, invalid JSON");
         return failedResult();
     }
-    const bool allowed = response["allowed"] | false;
-    return {.status = allowed ? CheckStatus::ALLOWED : CheckStatus::DENIED};
+    const JsonVariant allowed = response["allowed"];
+    if (!allowed.is<bool>()) {
+        Serial.println("Access check failed, missing allowed flag");
+        return failedResult();
+    }
+    return {.status = allowed.as<bool>() ? CheckStatus::ALLOWED : CheckStatus::DENIED};
 }
 
 PollResult ApiClient::pollCommand() {
@@ -68,11 +72,12 @@ PollResult ApiClient::pollCommand() {
     }
     const uint32_t id = response["id"] | 0U;
     const String type = String(response["type"] | "");
-    const uint32_t durationMs = response["durationMs"] | config::UNLOCK_DURATION_MS;
-    if (id == 0 || type.isEmpty()) {
+    const JsonVariant duration = response["durationMs"];
+    if (id == 0 || type.isEmpty() || !duration.is<uint32_t>() || duration.as<uint32_t>() == 0) {
         Serial.println("Command poll failed, incomplete command");
         return {.status = PollStatus::FAILED, .command = {}};
     }
+    const uint32_t durationMs = duration.as<uint32_t>();
     return {
         .status = PollStatus::COMMAND,
         .command = {.id = id, .type = type, .durationMs = durationMs},
