@@ -2,8 +2,6 @@
 
 #show raw: set text(size: 7.5pt, font: "Courier New")
 
-#source-text(path("../../rfid-access-firmware/src/platformio.ini"), "Файл platformio.ini")
-
 #source-text(path("../../rfid-access-firmware/src/include/AccessCache.h"), "Файл AccessCache.h")
 
 #source-text(path("../../rfid-access-firmware/src/include/AccessController.h"), "Файл AccessController.h")
@@ -27,8 +25,6 @@
 #source-text(path("../../rfid-access-firmware/src/include/OfflineJournal.h"), "Файл OfflineJournal.h")
 
 #source-text(path("../../rfid-access-firmware/src/include/RfidReader.h"), "Файл RfidReader.h")
-
-#source-text(path("../../rfid-access-firmware/src/include/Secrets.example.h"), "Файл Secrets.example.h")
 
 #source-text(path("../../rfid-access-firmware/src/include/Timer.h"), "Файл Timer.h")
 
@@ -58,7 +54,7 @@
 
 #source-text(path("../../rfid-access-firmware/src/src/main.cpp"), "Файл main.cpp")
 
-#source-text(path("../../rfid-access-server/dotnet-tools.json"), "Файл dotnet-tools.json")
+#source-text(path("../../rfid-access-server/src/RfidAccess.Server/Program.cs"), "Файл Program.cs")
 
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Auth/AdminAuthenticator.cs"), "Файл AdminAuthenticator.cs")
 
@@ -82,16 +78,6 @@
 
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Contracts/OpenRequest.cs"), "Файл OpenRequest.cs")
 
-#source-text(path("../../rfid-access-server/src/RfidAccess.Server/Data/AppDbContext.cs"), "Файл AppDbContext.cs")
-
-#source-text(path("../../rfid-access-server/src/RfidAccess.Server/Data/Migrations/20261201180157_InitialCreate.cs"), "Файл 20261201180157_InitialCreate.cs")
-
-#source-text(path("../../rfid-access-server/src/RfidAccess.Server/Data/Migrations/20261201180305_FixDemoUid.cs"), "Файл 20261201180305_FixDemoUid.cs")
-
-#source-text(path("../../rfid-access-server/src/RfidAccess.Server/Data/Migrations/20261201213910_CardDeviceBinding.cs"), "Файл 20261201213910_CardDeviceBinding.cs")
-
-#source-text(path("../../rfid-access-server/src/RfidAccess.Server/Data/Migrations/20261201214107_OfflineEvents.cs"), "Файл 20261201214107_OfflineEvents.cs")
-
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Domain/AccessEvent.cs"), "Файл AccessEvent.cs")
 
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Domain/Card.cs"), "Файл Card.cs")
@@ -106,14 +92,6 @@
 
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Endpoints/OperatorEndpoints.cs"), "Файл OperatorEndpoints.cs")
 
-#source-text(path("../../rfid-access-server/src/RfidAccess.Server/Program.cs"), "Файл Program.cs")
-
-#source-text(path("../../rfid-access-server/src/RfidAccess.Server/Properties/launchSettings.json"), "Файл launchSettings.json")
-
-#source-text(path("../../rfid-access-server/src/RfidAccess.Server/RfidAccess.Server.csproj"), "Файл RfidAccess.Server.csproj")
-
-#source-text(path("../../rfid-access-server/src/RfidAccess.Server/RfidAccess.Server.http"), "Файл RfidAccess.Server.http")
-
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Services/AccessListHasher.cs"), "Файл AccessListHasher.cs")
 
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Services/AccessListService.cs"), "Файл AccessListService.cs")
@@ -126,6 +104,4 @@
 
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Services/UidNormalizer.cs"), "Файл UidNormalizer.cs")
 
-#source-text(path("../../rfid-access-server/src/RfidAccess.Server/appsettings.Development.json"), "Файл appsettings.Development.json")
-
-#source-text(path("../../rfid-access-server/src/RfidAccess.Server/appsettings.json"), "Файл appsettings.json")
+#source-text(path("../../rfid-access-server/src/RfidAccess.Server/Data/AppDbContext.cs"), "Файл AppDbContext.cs")
