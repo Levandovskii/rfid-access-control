@@ -9,29 +9,23 @@
 report/                  пояснительная записка
 rfid-access-firmware/    PlatformIO-проект ESP32
 rfid-access-server/      ASP.NET Core Minimal API
-schemes/                 чертежи Visio и PDF
+schemes/                 Электрические схемы и ведомость документов в Visio и PDF
 theoretics/              методические материалы
 ```
-
-`report.tar.gz` — резервный архив, в git не входит.
 
 ## Требования
 
 - .NET SDK 10
 - PostgreSQL 18
 - PlatformIO с платформой pioarduino
-- Typst 0.15.1 и пакет `typo-stp` 0.2.1
-- Шрифты Times New Roman, Courier New, TeX Gyre Termes Math
+- (Для сборки записки:  Typst 0.15.1 и пакет `typo-stp` 0.2.1; Шрифты Times New Roman, Courier New, TeX Gyre Termes Math).
 
-## Пояснительная записка
+## Сборка пояснительной записки
 
 ```bash
 cd report
 typst compile --root ../ main.typ main.pdf
 ```
-
-Флаг `--root ../` обязателен: листинг читает исходники из соседних каталогов.
-`report/main.pdf` в git не входит.
 
 ## Прошивка
 
@@ -44,7 +38,7 @@ pio run -t upload
 pio device monitor
 ```
 
-`Secrets.h` в git не входит. Адрес сервера задаётся в `baseUrl`, например `http://192.168.100.216:5155`.
+Адрес сервера задаётся в `baseUrl`, например `http://192.168.100.216:5155`.
 
 ## Сервер
 
@@ -77,24 +71,16 @@ dotnet run --project src/RfidAccess.Server
 
 ## API
 
-| Метод | Путь | Ключ |
-| --- | --- | --- |
-| `POST` | `/api/access/check` | `X-Api-Key` |
-| `GET` | `/api/device/commands` | `X-Api-Key` |
-| `GET` | `/api/device/access-list` | `X-Api-Key` |
-| `POST` | `/api/device/events` | `X-Api-Key` |
+| Метод  | Путь                           | Ключ          |
+| ------ | ------------------------------ | ------------- |
+| `POST` | `/api/access/check`            | `X-Api-Key`   |
+| `GET`  | `/api/device/commands`         | `X-Api-Key`   |
+| `GET`  | `/api/device/access-list`      | `X-Api-Key`   |
+| `POST` | `/api/device/events`           | `X-Api-Key`   |
 | `POST` | `/api/devices/{deviceId}/open` | `X-Admin-Key` |
-| `GET` | `/api/health` | — |
-
-## Проверено
-
-- `pio run` — сборка прошивки;
-- `dotnet build` — сборка сервера;
-- `typst compile --root ../ main.typ main.pdf` — сборка записки;
-- серверные сценарии: разрешённая, неизвестная и неактивная карты, неверный ключ, список доступа, повтор пакета событий, конфликт `eventId`, выдача и повторный опрос команды.
-
-Аппаратные испытания на макете в текущую проверку не входят.
+| `GET`  | `/api/health`                  | —             |
 
 ## Ограничения
 
-HTTP без TLS, идентификация по клонируемому UID, отсутствие датчика двери, однократная выдача команд без повторной доставки, неограниченный срок действия автономного кэша, потеря неотправленного журнала при перезагрузке. Подробности — в разделе 5 записки.
+HTTP без TLS, идентификация по клонируемому UID, отсутствие датчика двери, однократная выдача команд без повторной доставки, неограниченный срок действия автономного кэша, потеря неотправленного журнала при перезагрузке.
+Для большей информации читайте раздел 5 в пояснительной записке: `report/document/software-development.typ`
