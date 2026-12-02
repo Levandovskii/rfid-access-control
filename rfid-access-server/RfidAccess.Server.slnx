@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RfidAccess.Server/RfidAccess.Server.csproj" />
+  </Folder>
+</Solution>
