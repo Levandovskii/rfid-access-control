@@ -1,46 +1,60 @@
 # RFID access control course project
 
-Данный курсовой проект представляет устройство контроля доступа на базе RFID/NFC с удалённым управлением.
-Состав репозиторий прошивка ESP32, сервер ASP.NET Core, пояснительная записка Typst, чертежи и материалы кафедры.
+Устройство контроля доступа на базе RFID/NFC с удалённым управлением.
+Репозиторий объединяет прошивку ESP32, сервер ASP.NET Core, пояснительную записку Typst и электрические схемы.
 
 ## Состав репозитория
 
 ```text
-report/                  пояснительная записка
+report/                  пояснительная записка Typst
 rfid-access-firmware/    PlatformIO-проект ESP32
 rfid-access-server/      ASP.NET Core Minimal API
-schemes/                 Электрические схемы и ведомость документов в Visio и PDF
-theoretics/              методические материалы
+schemes/                 электрические схемы и ведомость документов
+.github/workflows/       сборка записки и загрузка документов
 ```
+
+## Архитектура
+
+Прошивка разделена на две задачи FreeRTOS.
+Задача управления обслуживает RC522, замок, светодиоды и зуммер; сетевая задача выполняет Wi-Fi-обмен, HTTP-запросы, синхронизацию списка доступа и отправку офлайн-журнала.
+Задачи обмениваются сообщениями фиксированного размера через очереди.
+
+Сервер хранит пользователей, карты, устройства, события и команды в PostgreSQL.
+Доступ проверяется по ключу устройства `X-Api-Key`; удалённое открытие — по отдельному ключу оператора `X-Admin-Key`.
+Серверные операции описаны в Swagger.
 
 ## Требования
 
 - .NET SDK 10
 - PostgreSQL 18
 - PlatformIO с платформой pioarduino
-- (Для сборки записки:  Typst 0.15.1 и пакет `typo-stp` 0.2.1; Шрифты Times New Roman, Courier New, TeX Gyre Termes Math).
+- Typst 0.15.1 и пакет `typo-stp` 0.2.1
+- Шрифты Times New Roman, Courier New, TeX Gyre Termes Math для сборки записки
 
-## Сборка пояснительной записки
+## Сборка
+
+### Пояснительная записка
 
 ```bash
 cd report
 typst compile --root ../ main.typ main.pdf
 ```
 
-## Прошивка
+### Прошивка
 
 ```bash
 cd rfid-access-firmware
 test -f include/Secrets.h || cp include/Secrets.example.h include/Secrets.h
-# локальные Wi-Fi, baseUrl, deviceId и apiKey
 pio run
 pio run -t upload
 pio device monitor
 ```
 
+Локальные Wi-Fi, адрес сервера, `deviceId` и `apiKey` хранятся в `include/Secrets.h`.
+Файл не входит в git; в репозитории есть только `Secrets.example.h`.
 Адрес сервера задаётся в `baseUrl`, например `http://192.168.100.216:5155`.
 
-## Сервер
+### Сервер
 
 ```bash
 createdb -U postgres -O "$USER" rfid_access
@@ -52,11 +66,10 @@ dotnet test
 dotnet run --project src/RfidAccess.Server
 ```
 
-`Admin:ApiKey` — произвольная строка для заголовка `X-Admin-Key`, а не GitHub-токен и не ключ устройства.
-Для локального демо достаточно `dev-admin-key`; для реального использования задайте случайную строку.
-
-Сервер слушает `0.0.0.0:5155`. Swagger: `http://localhost:5155/swagger`.
-Строка подключения находится в `src/RfidAccess.Server/appsettings.json`; при другом пользователе PostgreSQL её нужно изменить.
+`Admin:ApiKey` — произвольная строка для заголовка `X-Admin-Key`, не GitHub-токен и не ключ устройства.
+В локальной конфигурации используется `dev-admin-key`; для реального развёртывания ключ заменяется случайным.
+Сервер слушает `0.0.0.0:5155`; Swagger доступен по адресу `http://localhost:5155/swagger`.
+Строка подключения находится в `src/RfidAccess.Server/appsettings.json` и рассчитана на пользователя `levandovski`.
 
 ## Демонстрационные данные
 
@@ -68,38 +81,27 @@ dotnet run --project src/RfidAccess.Server
 | Неактивная карта | `04DEADBE` |
 | Неизвестная карта | `A9BDC1B9` |
 
-Ключ оператора в репозитории не хранится. Без `Admin:ApiKey` эндпоинт открытия возвращает 503.
+Ключ оператора в репозитории не хранится.
+Без `Admin:ApiKey` эндпоинт открытия возвращает 503.
 
 ## API
 
-| Метод  | Путь                           | Ключ          |
-| ------ | ------------------------------ | ------------- |
-| `POST` | `/api/access/check`            | `X-Api-Key`   |
-| `GET`  | `/api/device/commands`         | `X-Api-Key`   |
-| `GET`  | `/api/device/access-list`      | `X-Api-Key`   |
-| `POST` | `/api/device/events`           | `X-Api-Key`   |
+| Метод | Путь | Ключ |
+| --- | --- | --- |
+| `POST` | `/api/access/check` | `X-Api-Key` |
+| `GET` | `/api/device/commands` | `X-Api-Key` |
+| `GET` | `/api/device/access-list` | `X-Api-Key` |
+| `POST` | `/api/device/events` | `X-Api-Key` |
 | `POST` | `/api/devices/{deviceId}/open` | `X-Admin-Key` |
-| `GET`  | `/api/health`                  | —             |
+| `GET` | `/api/health` | — |
 
 ## Swagger UI
 
-Swagger UI — средство проверки API, а не полноценная админ-панель.
+Swagger UI используется для проверки API, а не как полноценная админ-панель.
 Оператор авторизуется ключом `AdminKey` и вызывает `POST /api/devices/door-1/open`.
 Управление пользователями, картами и устройствами через Swagger не реализовано.
-
-## Google Drive
-
-Загрузка выполняется workflow `.github/workflows/upload-docs.yml` через Google Drive API v3.
-Нужны секреты репозитория:
-
-- `GDRIVE_SERVICE_ACCOUNT_JSON` — JSON сервисного аккаунта Google Cloud;
-- `GDRIVE_FOLDER_ID` — `1QCrAFRSNnBv85SRz1F5q6HOoPcOCuiig`.
-
-В Google Cloud включите Drive API, создайте сервисный аккаунт и ключ JSON.
-Папку Drive откройте для email сервисного аккаунта с правом редактора.
-Workflow собирает `report/main.pdf`, загружает его как `Пояснительная записка.pdf` и PDF из `schemes/` при изменениях в `report/` или `schemes/`, либо вручную через `workflow_dispatch`.
 
 ## Ограничения
 
 HTTP без TLS, идентификация по клонируемому UID, отсутствие датчика двери, однократная выдача команд без повторной доставки, неограниченный срок действия автономного кэша, потеря неотправленного журнала при перезагрузке.
-Для большей информации читайте раздел 5 в пояснительной записке: `report/document/software-development.typ`
+Подробности — в разделе 5 пояснительной записки: `report/document/software-development.typ`.
