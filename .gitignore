@@ -1,0 +1,11 @@
+.pio/
+.idea/
+.vscode/
+bin/
+obj/
+__pycache__/
+*.user
+rfid-access-firmware/src/include/Secrets.h
+report/main.pdf
+report/Пояснительная записка.pdf
+report.tar.gz
