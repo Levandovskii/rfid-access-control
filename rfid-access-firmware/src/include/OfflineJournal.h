@@ -40,8 +40,6 @@ class OfflineJournal {
     [[nodiscard]] std::size_t snapshot(OfflineEvent* out, std::size_t max) const;
     void ackThrough(uint32_t lastEventId);
     [[nodiscard]] bool hasEvents() const;
-    [[nodiscard]] std::size_t count() const;
-    [[nodiscard]] std::size_t dropped() const;
     void bootId(char* out, std::size_t size) const;
 
   private:
@@ -49,7 +47,7 @@ class OfflineJournal {
     OfflineEvent m_events[CAPACITY] = {};
     std::size_t m_head = 0;
     std::size_t m_count = 0;
-    std::size_t m_dropped = 0;
+    bool m_overflowReported = false;
     uint32_t m_nextEventId = 1;
     char m_bootId[17] = {};
 };

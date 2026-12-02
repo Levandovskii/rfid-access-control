@@ -9,7 +9,7 @@
 namespace {
 
 CheckResult failedResult() {
-    return {.status = CheckStatus::FAILED, .userName = String()};
+    return {.status = CheckStatus::FAILED};
 }
 
 } // namespace
@@ -42,10 +42,7 @@ CheckResult ApiClient::checkAccess(const String& uid) {
         return failedResult();
     }
     const bool allowed = response["allowed"] | false;
-    return {
-        .status = allowed ? CheckStatus::ALLOWED : CheckStatus::DENIED,
-        .userName = String(response["name"] | ""),
-    };
+    return {.status = allowed ? CheckStatus::ALLOWED : CheckStatus::DENIED};
 }
 
 PollResult ApiClient::pollCommand() {
@@ -158,11 +155,14 @@ EventUploadStatus ApiClient::sendEvents(const char* bootId, uint32_t sentUptimeM
     }
     const int statusCode = http.POST(body);
     http.end();
-    if (statusCode != HTTP_CODE_OK) {
-        Serial.printf("Event upload failed, HTTP %d\n", statusCode);
-        return EventUploadStatus::FAILED;
+    if (statusCode == HTTP_CODE_OK) {
+        return EventUploadStatus::OK;
     }
-    return EventUploadStatus::OK;
+    Serial.printf("Event upload failed, HTTP %d\n", statusCode);
+    if (statusCode == HTTP_CODE_BAD_REQUEST || statusCode == HTTP_CODE_CONFLICT) {
+        return EventUploadStatus::REJECTED;
+    }
+    return EventUploadStatus::FAILED;
 }
 
 bool ApiClient::prepare(HTTPClient& http, const String& path) {

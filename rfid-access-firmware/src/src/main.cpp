@@ -28,11 +28,11 @@ WifiConnection wifi(secrets::WIFI);
 ApiClient api(secrets::SERVER);
 AccessCache cache;
 OfflineJournal journal;
+SharedState shared;
 
 QueueHandle_t requestQueue = nullptr;
 QueueHandle_t resultQueue = nullptr;
 QueueHandle_t commandQueue = nullptr;
-QueueHandle_t statusQueue = nullptr;
 
 std::unique_ptr<AccessController> controller;
 std::unique_ptr<NetworkService> network;
@@ -68,9 +68,7 @@ bool createQueues() {
     requestQueue = xQueueCreate(2, sizeof(AccessRequest));
     resultQueue = xQueueCreate(2, sizeof(AccessResult));
     commandQueue = xQueueCreate(2, sizeof(RemoteOpenCommand));
-    statusQueue = xQueueCreate(1, sizeof(NetworkStatus));
-    return requestQueue != nullptr && resultQueue != nullptr && commandQueue != nullptr &&
-           statusQueue != nullptr;
+    return requestQueue != nullptr && resultQueue != nullptr && commandQueue != nullptr;
 }
 
 } // namespace
@@ -86,17 +84,10 @@ void setup() {
 
     cache.begin(secrets::SERVER.deviceId);
     journal.begin();
-    controller = std::make_unique<AccessController>(reader,
-                                                    indicator,
-                                                    lock,
-                                                    cache,
-                                                    journal,
-                                                    requestQueue,
-                                                    resultQueue,
-                                                    commandQueue,
-                                                    statusQueue);
+    controller = std::make_unique<AccessController>(
+        reader, indicator, lock, cache, journal, shared, requestQueue, resultQueue, commandQueue);
     network = std::make_unique<NetworkService>(
-        wifi, api, cache, journal, requestQueue, resultQueue, commandQueue, statusQueue);
+        wifi, api, cache, journal, shared, requestQueue, resultQueue, commandQueue);
 
     if (xTaskCreatePinnedToCore(controlTask, "control", 6144, nullptr, 3, nullptr, 1) != pdPASS) {
         Serial.println("Control task creation failed");

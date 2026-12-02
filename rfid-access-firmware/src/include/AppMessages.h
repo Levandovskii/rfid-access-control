@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 
@@ -27,8 +28,6 @@ struct RemoteOpenCommand {
     uint32_t durationMs;
 };
 
-struct NetworkStatus {
-    bool wifiConnected;
-    bool serverReachable;
-    uint32_t lastSuccessMs;
+struct SharedState {
+    std::atomic<bool> wifiConnected{false};
 };

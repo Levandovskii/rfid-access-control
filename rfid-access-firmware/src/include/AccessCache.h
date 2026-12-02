@@ -36,7 +36,7 @@ class AccessCache {
     bool m_preferencesOpen = false;
     char m_deviceId[51] = {};
     uint8_t m_deviceIdHash[HASH_SIZE] = {};
-    uint8_t m_hashes[2][ACCESS_LIST_MAX][HASH_SIZE] = {};
+    std::array<std::array<uint8_t, HASH_SIZE>, ACCESS_LIST_MAX> m_hashes[2]{};
     std::array<uint8_t, BLOB_SIZE> m_blob{};
     std::size_t m_counts[2] = {};
     uint8_t m_version[HASH_SIZE] = {};

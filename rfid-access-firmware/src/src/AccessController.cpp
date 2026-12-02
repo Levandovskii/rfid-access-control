@@ -5,12 +5,12 @@
 #include <Arduino.h>
 
 AccessController::AccessController(RfidReader& reader, Indicator& indicator, Lock& lock,
-                                   AccessCache& cache, OfflineJournal& journal,
+                                   AccessCache& cache, OfflineJournal& journal, SharedState& shared,
                                    QueueHandle_t requestQueue, QueueHandle_t resultQueue,
-                                   QueueHandle_t commandQueue, QueueHandle_t statusQueue)
+                                   QueueHandle_t commandQueue)
     : m_reader(reader), m_indicator(indicator), m_lock(lock), m_cache(cache), m_journal(journal),
-      m_requestQueue(requestQueue), m_resultQueue(resultQueue), m_commandQueue(commandQueue),
-      m_statusQueue(statusQueue) {
+      m_shared(shared), m_requestQueue(requestQueue), m_resultQueue(resultQueue),
+      m_commandQueue(commandQueue) {
 }
 
 void AccessController::update() {
@@ -36,8 +36,7 @@ void AccessController::handleCard() {
     m_cooldown.start(config::CARD_COOLDOWN_MS);
     Serial.printf("Card: %s\n", uid->value);
 
-    NetworkStatus status{};
-    if (xQueuePeek(m_statusQueue, &status, 0) != pdTRUE || !status.wifiConnected) {
+    if (!m_shared.wifiConnected.load()) {
         handleOffline(uid->value);
         return;
     }

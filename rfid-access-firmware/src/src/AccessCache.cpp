@@ -79,8 +79,8 @@ CacheResult AccessCache::check(const char* uid) {
         return CacheResult::UNAVAILABLE;
     }
 
-    uint8_t hash[HASH_SIZE] = {};
-    crypto::sha256Uid(m_deviceId, uid, hash);
+    std::array<uint8_t, HASH_SIZE> hash{};
+    crypto::sha256Uid(m_deviceId, uid, hash.data());
 
     if (xSemaphoreTake(m_mutex, pdMS_TO_TICKS(10)) != pdTRUE) {
         return CacheResult::UNAVAILABLE;
@@ -91,18 +91,11 @@ CacheResult AccessCache::check(const char* uid) {
     const std::size_t count = m_counts[active];
     bool found = false;
     if (loaded) {
-        std::size_t low = 0;
-        std::size_t high = count;
-        while (low < high) {
-            const std::size_t middle = (low + high) / 2;
-            const int comparison = std::memcmp(m_hashes[active][middle], hash, HASH_SIZE);
-            if (comparison < 0) {
-                low = middle + 1;
-            } else {
-                high = middle;
-            }
-        }
-        found = low < count && std::memcmp(m_hashes[active][low], hash, HASH_SIZE) == 0;
+        const auto begin = m_hashes[active].begin();
+        const auto end = begin + count;
+        found = std::binary_search(begin, end, hash, [](const auto& left, const auto& right) {
+            return std::memcmp(left.data(), right.data(), HASH_SIZE) < 0;
+        });
     }
     xSemaphoreGive(m_mutex);
 
@@ -130,7 +123,7 @@ bool AccessCache::replace(const AccessListData& list) {
     if (xSemaphoreTake(m_mutex, pdMS_TO_TICKS(50)) != pdTRUE) {
         return false;
     }
-    std::memcpy(m_hashes[next], list.hashes.data(), list.count * HASH_SIZE);
+    std::memcpy(m_hashes[next].data(), list.hashes.data(), list.count * HASH_SIZE);
     m_counts[next] = list.count;
     std::memcpy(m_version, list.version.data(), HASH_SIZE);
     m_active = next;
@@ -193,7 +186,7 @@ bool AccessCache::loadSlot(uint8_t slot) {
         return false;
     }
 
-    std::memcpy(m_hashes[slot], m_blob.data() + HEADER_SIZE, count * HASH_SIZE);
+    std::memcpy(m_hashes[slot].data(), m_blob.data() + HEADER_SIZE, count * HASH_SIZE);
     m_counts[slot] = count;
     std::memcpy(m_version, m_blob.data() + 40, HASH_SIZE);
     return true;

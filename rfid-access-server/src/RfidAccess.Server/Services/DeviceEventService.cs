@@ -107,7 +107,7 @@ public class DeviceEventService(AppDbContext db)
         var uids = normalized.Select(item => item.Uid).Distinct().ToArray();
         var cards = await db.Cards
             .AsNoTracking()
-            .Where(card => uids.Contains(card.Uid))
+            .Where(card => card.DeviceId == device.Id && uids.Contains(card.Uid))
             .ToDictionaryAsync(card => card.Uid, cancellationToken);
 
         var now = DateTimeOffset.UtcNow;
