@@ -60,6 +60,8 @@
 
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Auth/ApiKeyHasher.cs"), "Файл ApiKeyHasher.cs")
 
+#source-text(path("../../rfid-access-server/src/RfidAccess.Server/Auth/ApiKeyOperationFilter.cs"), "Файл ApiKeyOperationFilter.cs")
+
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Auth/DeviceAuthenticator.cs"), "Файл DeviceAuthenticator.cs")
 
 #source-text(path("../../rfid-access-server/src/RfidAccess.Server/Contracts/AccessCheckRequest.cs"), "Файл AccessCheckRequest.cs")

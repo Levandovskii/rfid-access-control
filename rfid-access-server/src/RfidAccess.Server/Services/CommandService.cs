@@ -46,7 +46,24 @@ public class CommandService(AppDbContext db)
             CreatedAtUtc = DateTimeOffset.UtcNow,
         };
         db.Commands.Add(command);
-        await db.SaveChangesAsync(cancellationToken);
-        return command;
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return command;
+        }
+        catch (DbUpdateException)
+        {
+            db.Entry(command).State = EntityState.Detached;
+            var existing = await db.Commands.FirstOrDefaultAsync(
+                entry => entry.DeviceId == device.Id
+                    && entry.Type == "open"
+                    && entry.IssuedAtUtc == null,
+                cancellationToken);
+            if (existing is not null)
+            {
+                return existing;
+            }
+            throw;
+        }
     }
 }

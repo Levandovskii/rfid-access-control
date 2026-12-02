@@ -79,6 +79,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             entity.Property(command => command.Type).HasMaxLength(16).IsRequired();
             entity.HasIndex(command => new { command.DeviceId, command.IssuedAtUtc });
+            entity.HasIndex(command => new { command.DeviceId, command.Type })
+                .IsUnique()
+                .HasFilter("\"IssuedAtUtc\" IS NULL AND \"Type\" = 'open'");
             entity.HasOne(command => command.Device)
                 .WithMany(device => device.Commands)
                 .HasForeignKey(command => command.DeviceId)

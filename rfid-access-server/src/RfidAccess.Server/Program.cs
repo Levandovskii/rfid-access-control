@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
+using RfidAccess.Server.Auth;
 using RfidAccess.Server.Data;
 using RfidAccess.Server.Endpoints;
 using RfidAccess.Server.Services;
@@ -38,6 +39,7 @@ builder.Services.AddSwaggerGen(options =>
         Type = SecuritySchemeType.ApiKey,
         Description = "Ключ оператора.",
     });
+    options.OperationFilter<ApiKeyOperationFilter>();
 });
 
 var app = builder.Build();
@@ -45,7 +47,12 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 
-app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }))
+app.MapGet("/api/health", async (AppDbContext db, CancellationToken cancellationToken) =>
+    {
+        return await db.Database.CanConnectAsync(cancellationToken)
+            ? Results.Ok(new { status = "ok" })
+            : Results.Json(new { status = "unavailable" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    })
     .WithTags("System");
 
 app.MapDeviceEndpoints();

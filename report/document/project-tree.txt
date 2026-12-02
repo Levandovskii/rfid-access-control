@@ -42,6 +42,7 @@ rfid-access-server
         ├── Auth
         │   ├── AdminAuthenticator.cs
         │   ├── ApiKeyHasher.cs
+        │   ├── ApiKeyOperationFilter.cs
         │   └── DeviceAuthenticator.cs
         ├── Contracts
         │   ├── AccessCheckRequest.cs
@@ -63,6 +64,8 @@ rfid-access-server
         │       ├── 20261201213910_CardDeviceBinding.Designer.cs
         │       ├── 20261201214107_OfflineEvents.cs
         │       ├── 20261201214107_OfflineEvents.Designer.cs
+        │       ├── 20261202202012_PendingOpenCommandIndex.cs
+        │       ├── 20261202202012_PendingOpenCommandIndex.Designer.cs
         │       └── AppDbContextModelSnapshot.cs
         ├── Domain
         │   ├── AccessEvent.cs
@@ -86,4 +89,4 @@ rfid-access-server
             ├── DeviceEventService.cs
             └── UidNormalizer.cs
 
-15 directories, 72 files
+15 directories, 75 files
