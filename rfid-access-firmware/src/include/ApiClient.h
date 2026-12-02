@@ -56,8 +56,8 @@ class ApiClient {
     [[nodiscard]] CheckResult checkAccess(const String& uid);
     [[nodiscard]] PollResult pollCommand();
     [[nodiscard]] AccessListStatus fetchAccessList(const char* currentVersion, AccessListData& out);
-    [[nodiscard]] EventUploadStatus sendEvents(const char* bootId, uint32_t sentUptimeMs,
-                                               const OfflineEvent* events, std::size_t count);
+    [[nodiscard]] EventUploadStatus sendEvents(const char* bootId, const OfflineEvent* events,
+                                               std::size_t count);
 
   private:
     bool prepare(HTTPClient& http, const String& path);

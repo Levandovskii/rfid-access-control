@@ -48,6 +48,7 @@ cd rfid-access-server
 dotnet tool restore
 dotnet user-secrets set "Admin:ApiKey" "dev-admin-key" --project src/RfidAccess.Server
 dotnet ef database update --project src/RfidAccess.Server --startup-project src/RfidAccess.Server
+dotnet test
 dotnet run --project src/RfidAccess.Server
 ```
 

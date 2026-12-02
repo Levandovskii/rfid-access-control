@@ -35,58 +35,62 @@ rfid-access-server
 ├── dotnet-tools.json
 ├── README.md
 ├── RfidAccess.Server.slnx
-└── src
-    └── RfidAccess.Server
-        ├── appsettings.Development.json
-        ├── appsettings.json
-        ├── Auth
-        │   ├── AdminAuthenticator.cs
-        │   ├── ApiKeyHasher.cs
-        │   ├── ApiKeyOperationFilter.cs
-        │   └── DeviceAuthenticator.cs
-        ├── Contracts
-        │   ├── AccessCheckRequest.cs
-        │   ├── AccessCheckResponse.cs
-        │   ├── AccessListResponse.cs
-        │   ├── CommandResponse.cs
-        │   ├── DeviceEventBatchRequest.cs
-        │   ├── DeviceEventBatchResponse.cs
-        │   ├── DeviceEventRequest.cs
-        │   └── OpenRequest.cs
-        ├── Data
-        │   ├── AppDbContext.cs
-        │   └── Migrations
-        │       ├── 20261201180157_InitialCreate.cs
-        │       ├── 20261201180157_InitialCreate.Designer.cs
-        │       ├── 20261201180305_FixDemoUid.cs
-        │       ├── 20261201180305_FixDemoUid.Designer.cs
-        │       ├── 20261201213910_CardDeviceBinding.cs
-        │       ├── 20261201213910_CardDeviceBinding.Designer.cs
-        │       ├── 20261201214107_OfflineEvents.cs
-        │       ├── 20261201214107_OfflineEvents.Designer.cs
-        │       ├── 20261202202012_PendingOpenCommandIndex.cs
-        │       ├── 20261202202012_PendingOpenCommandIndex.Designer.cs
-        │       └── AppDbContextModelSnapshot.cs
-        ├── Domain
-        │   ├── AccessEvent.cs
-        │   ├── Card.cs
-        │   ├── Command.cs
-        │   ├── Device.cs
-        │   └── User.cs
-        ├── Endpoints
-        │   ├── DeviceEndpoints.cs
-        │   └── OperatorEndpoints.cs
-        ├── Program.cs
-        ├── Properties
-        │   └── launchSettings.json
-        ├── RfidAccess.Server.csproj
-        ├── RfidAccess.Server.http
-        └── Services
-            ├── AccessListHasher.cs
-            ├── AccessListService.cs
-            ├── AccessService.cs
-            ├── CommandService.cs
-            ├── DeviceEventService.cs
-            └── UidNormalizer.cs
+├── src
+│   └── RfidAccess.Server
+│       ├── appsettings.Development.json
+│       ├── appsettings.json
+│       ├── Auth
+│       │   ├── AdminAuthenticator.cs
+│       │   ├── ApiKeyHasher.cs
+│       │   ├── ApiKeyOperationFilter.cs
+│       │   └── DeviceAuthenticator.cs
+│       ├── Contracts
+│       │   ├── AccessCheckRequest.cs
+│       │   ├── AccessCheckResponse.cs
+│       │   ├── AccessListResponse.cs
+│       │   ├── CommandResponse.cs
+│       │   ├── DeviceEventBatchRequest.cs
+│       │   ├── DeviceEventBatchResponse.cs
+│       │   ├── DeviceEventRequest.cs
+│       │   └── OpenRequest.cs
+│       ├── Data
+│       │   ├── AppDbContext.cs
+│       │   └── Migrations
+│       │       ├── 20261201180157_InitialCreate.cs
+│       │       ├── 20261201180157_InitialCreate.Designer.cs
+│       │       ├── 20261201180305_FixDemoUid.cs
+│       │       ├── 20261201180305_FixDemoUid.Designer.cs
+│       │       ├── 20261201213910_CardDeviceBinding.cs
+│       │       ├── 20261201213910_CardDeviceBinding.Designer.cs
+│       │       ├── 20261201214107_OfflineEvents.cs
+│       │       ├── 20261201214107_OfflineEvents.Designer.cs
+│       │       ├── 20261202202012_PendingOpenCommandIndex.cs
+│       │       ├── 20261202202012_PendingOpenCommandIndex.Designer.cs
+│       │       └── AppDbContextModelSnapshot.cs
+│       ├── Domain
+│       │   ├── AccessEvent.cs
+│       │   ├── Card.cs
+│       │   ├── Command.cs
+│       │   ├── Device.cs
+│       │   └── User.cs
+│       ├── Endpoints
+│       │   ├── DeviceEndpoints.cs
+│       │   └── OperatorEndpoints.cs
+│       ├── Program.cs
+│       ├── Properties
+│       │   └── launchSettings.json
+│       ├── RfidAccess.Server.csproj
+│       ├── RfidAccess.Server.http
+│       └── Services
+│           ├── AccessListHasher.cs
+│           ├── AccessListService.cs
+│           ├── AccessService.cs
+│           ├── CommandService.cs
+│           ├── DeviceEventService.cs
+│           └── UidNormalizer.cs
+└── tests
+    └── RfidAccess.Server.Tests
+        ├── RfidAccess.Server.Tests.csproj
+        └── UidNormalizerTests.cs
 
-15 directories, 75 files
+17 directories, 77 files

@@ -137,11 +137,10 @@ AccessListStatus ApiClient::fetchAccessList(const char* currentVersion, AccessLi
     return AccessListStatus::UPDATED;
 }
 
-EventUploadStatus ApiClient::sendEvents(const char* bootId, uint32_t sentUptimeMs,
-                                        const OfflineEvent* events, std::size_t count) {
+EventUploadStatus ApiClient::sendEvents(const char* bootId, const OfflineEvent* events,
+                                        std::size_t count) {
     JsonDocument request;
     request["bootId"] = bootId;
-    request["sentUptimeMs"] = sentUptimeMs;
     JsonArray items = request["events"].to<JsonArray>();
     for (std::size_t i = 0; i < count; ++i) {
         JsonObject item = items.add<JsonObject>();

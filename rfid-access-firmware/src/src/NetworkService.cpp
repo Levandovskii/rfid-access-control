@@ -154,7 +154,7 @@ bool NetworkService::sendJournal() {
 
     char bootId[17] = {};
     m_journal.bootId(bootId, sizeof(bootId));
-    const EventUploadStatus status = m_api.sendEvents(bootId, millis(), batch, count);
+    const EventUploadStatus status = m_api.sendEvents(bootId, batch, count);
     if (status == EventUploadStatus::OK) {
         m_journal.ackThrough(batch[count - 1].eventId);
         Serial.printf("Offline events uploaded: %u\n", static_cast<unsigned>(count));

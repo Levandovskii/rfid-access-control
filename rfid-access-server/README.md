@@ -69,5 +69,5 @@ curl 'http://localhost:5155/api/device/access-list' \
 curl -X POST http://localhost:5155/api/device/events \
   -H 'Content-Type: application/json' \
   -H 'X-Api-Key: dev-key' \
-  -d '{"bootId":"0123456789abcdef","sentUptimeMs":9000,"events":[{"eventId":1,"uid":"1467808E","decision":"allowed","reason":"local_allowed","uptimeMs":1000}]}'
+  -d '{"bootId":"0123456789abcdef","events":[{"eventId":1,"uid":"1467808E","decision":"allowed","reason":"local_allowed","uptimeMs":1000}]}'
 ```

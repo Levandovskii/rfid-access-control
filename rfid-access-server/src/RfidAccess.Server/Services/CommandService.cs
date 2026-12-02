@@ -9,17 +9,25 @@ public class CommandService(AppDbContext db)
 {
     public async Task<Command?> DequeueAsync(Device device, CancellationToken cancellationToken)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var command = await db.Commands
-            .Where(entry => entry.DeviceId == device.Id && entry.IssuedAtUtc == null)
-            .OrderBy(entry => entry.Id)
+            .FromSql($"""
+                SELECT * FROM "Commands"
+                WHERE "DeviceId" = {device.Id} AND "IssuedAtUtc" IS NULL
+                ORDER BY "Id"
+                FOR UPDATE SKIP LOCKED
+                LIMIT 1
+                """)
             .FirstOrDefaultAsync(cancellationToken);
         if (command is null)
         {
+            await transaction.CommitAsync(cancellationToken);
             return null;
         }
 
         command.IssuedAtUtc = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return command;
     }
 

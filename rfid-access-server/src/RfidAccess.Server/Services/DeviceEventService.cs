@@ -76,6 +76,12 @@ public class DeviceEventService(AppDbContext db)
         }
 
         var bootId = request.BootId!;
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.Database.ExecuteSqlRawAsync(
+            "SELECT pg_advisory_xact_lock(hashtext({0})::bigint)",
+            [$"{device.Id}:{bootId}"],
+            cancellationToken);
+
         var eventIds = normalized.Select(item => item.Event.EventId).ToArray();
         var existing = await db.AccessEvents
             .Where(accessEvent => accessEvent.DeviceId == device.Id
@@ -140,6 +146,7 @@ public class DeviceEventService(AppDbContext db)
         try
         {
             await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
         }
         catch (DbUpdateException)
         {
