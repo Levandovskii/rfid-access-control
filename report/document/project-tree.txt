@@ -1,4 +1,4 @@
-rfid-access-firmware/
+rfid-access-firmware
 ├── README.md
 └── src
     ├── include
@@ -15,7 +15,6 @@ rfid-access-firmware/
     │   ├── OfflineJournal.h
     │   ├── RfidReader.h
     │   ├── Secrets.example.h
-    │   ├── Secrets.h
     │   ├── Timer.h
     │   └── WifiConnection.h
     ├── platformio.ini
@@ -32,7 +31,7 @@ rfid-access-firmware/
         ├── RfidReader.cpp
         ├── Timer.cpp
         └── WifiConnection.cpp
-rfid-access-server/
+rfid-access-server
 ├── dotnet-tools.json
 ├── README.md
 ├── RfidAccess.Server.slnx
@@ -87,4 +86,4 @@ rfid-access-server/
             ├── DeviceEventService.cs
             └── UidNormalizer.cs
 
-11 directories, 43 files
+15 directories, 72 files
