@@ -1,0 +1,59 @@
+name: Upload documents to Google Drive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "report/**"
+      - "schemes/**"
+      - ".github/workflows/upload-docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upload-documents
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Typst
+        run: |
+          curl -fsSL "https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz" -o /tmp/typst.tar.xz
+          tar -xJf /tmp/typst.tar.xz -C /tmp
+          sudo install -m 0755 /tmp/typst-x86_64-unknown-linux-musl/typst /usr/local/bin/typst
+          typst --version
+
+      - name: Install Times New Roman
+        run: |
+          sudo add-apt-repository -y multiverse
+          sudo apt-get update
+          echo "ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true" | sudo debconf-set-selections
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ttf-mscorefonts-installer
+          fc-cache -f
+          typst fonts | grep -i "Times New Roman"
+
+      - name: Build report
+        run: typst compile --root . report/main.typ report/main.pdf
+
+      - name: Install rclone
+        run: sudo apt-get install -y rclone
+
+      - name: Upload to Google Drive
+        env:
+          GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+        run: |
+          test -n "$GDRIVE_SERVICE_ACCOUNT_JSON"
+          test -n "$GDRIVE_FOLDER_ID"
+          install -m 600 /dev/null "$RUNNER_TEMP/gdrive.json"
+          printf '%s' "$GDRIVE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/gdrive.json"
+          mkdir -p "$HOME/.config/rclone"
+          printf '[gdrive]\ntype = drive\nscope = drive\nservice_account_file = %s\n' "$RUNNER_TEMP/gdrive.json" > "$HOME/.config/rclone/rclone.conf"
+          rclone copyto report/main.pdf gdrive:main.pdf --drive-root-folder-id "$GDRIVE_FOLDER_ID" --drive-use-trash=false
+          rclone copy schemes gdrive: --include "*.pdf" --drive-root-folder-id "$GDRIVE_FOLDER_ID" --drive-use-trash=false

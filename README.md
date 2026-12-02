@@ -81,6 +81,24 @@ dotnet run --project src/RfidAccess.Server
 | `POST` | `/api/devices/{deviceId}/open` | `X-Admin-Key` |
 | `GET`  | `/api/health`                  | —             |
 
+## Swagger UI
+
+Swagger UI — средство проверки API, а не полноценная админ-панель.
+Оператор авторизуется ключом `AdminKey` и вызывает `POST /api/devices/door-1/open`.
+Управление пользователями, картами и устройствами через Swagger не реализовано.
+
+## Google Drive
+
+Загрузка выполняется workflow `.github/workflows/upload-docs.yml` через Google Drive API v3.
+Нужны секреты репозитория:
+
+- `GDRIVE_SERVICE_ACCOUNT_JSON` — JSON сервисного аккаунта Google Cloud;
+- `GDRIVE_FOLDER_ID` — `1QCrAFRSNnBv85SRz1F5q6HOoPcOCuiig`.
+
+В Google Cloud включите Drive API, создайте сервисный аккаунт и ключ JSON.
+Папку Drive откройте для email сервисного аккаунта с правом редактора.
+Workflow собирает `report/main.pdf`, загружает его и PDF из `schemes/` при изменениях в `report/` или `schemes/`, либо вручную через `workflow_dispatch`.
+
 ## Ограничения
 
 HTTP без TLS, идентификация по клонируемому UID, отсутствие датчика двери, однократная выдача команд без повторной доставки, неограниченный срок действия автономного кэша, потеря неотправленного журнала при перезагрузке.
