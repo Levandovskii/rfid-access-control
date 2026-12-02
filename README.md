@@ -97,7 +97,7 @@ Swagger UI — средство проверки API, а не полноценн
 
 В Google Cloud включите Drive API, создайте сервисный аккаунт и ключ JSON.
 Папку Drive откройте для email сервисного аккаунта с правом редактора.
-Workflow собирает `report/main.pdf`, загружает его и PDF из `schemes/` при изменениях в `report/` или `schemes/`, либо вручную через `workflow_dispatch`.
+Workflow собирает `report/main.pdf`, загружает его как `Пояснительная записка.pdf` и PDF из `schemes/` при изменениях в `report/` или `schemes/`, либо вручную через `workflow_dispatch`.
 
 ## Ограничения
 

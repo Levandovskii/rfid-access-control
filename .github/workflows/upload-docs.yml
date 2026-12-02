@@ -19,6 +19,7 @@ concurrency:
 jobs:
   upload:
     runs-on: ubuntu-latest
+    environment: rfid-access-google-drive
     steps:
       - uses: actions/checkout@v7
 
@@ -70,5 +71,7 @@ jobs:
           printf '%s' "$GDRIVE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/gdrive.json"
           mkdir -p "$HOME/.config/rclone"
           printf '[gdrive]\ntype = drive\nscope = drive\nservice_account_file = %s\n' "$RUNNER_TEMP/gdrive.json" > "$HOME/.config/rclone/rclone.conf"
-          rclone copyto report/main.pdf gdrive:main.pdf --drive-root-folder-id "$GDRIVE_FOLDER_ID" --drive-use-trash=false
-          rclone copy schemes gdrive: --include "*.pdf" --drive-root-folder-id "$GDRIVE_FOLDER_ID" --drive-use-trash=false
+          rclone copyto report/main.pdf "gdrive:Пояснительная записка.pdf" --drive-root-folder-id "$GDRIVE_FOLDER_ID" --drive-use-trash=false
+          for file in schemes/*.pdf; do
+            rclone copyto "$file" "gdrive:$(basename "$file")" --drive-root-folder-id "$GDRIVE_FOLDER_ID" --drive-use-trash=false
+          done
