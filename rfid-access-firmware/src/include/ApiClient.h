@@ -2,7 +2,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <optional>
 
 #include <Arduino.h>
 #include <HTTPClient.h>
@@ -20,7 +19,6 @@ enum class CheckStatus {
 
 struct CheckResult {
     CheckStatus status;
-    String userName;
 };
 
 struct Command {
@@ -48,6 +46,7 @@ enum class AccessListStatus {
 
 enum class EventUploadStatus {
     OK,
+    REJECTED,
     FAILED,
 };
 
@@ -57,8 +56,8 @@ class ApiClient {
     [[nodiscard]] CheckResult checkAccess(const String& uid);
     [[nodiscard]] PollResult pollCommand();
     [[nodiscard]] AccessListStatus fetchAccessList(const char* currentVersion, AccessListData& out);
-    [[nodiscard]] EventUploadStatus sendEvents(const char* bootId, uint32_t sentUptimeMs,
-                                               const OfflineEvent* events, std::size_t count);
+    [[nodiscard]] EventUploadStatus sendEvents(const char* bootId, const OfflineEvent* events,
+                                               std::size_t count);
 
   private:
     bool prepare(HTTPClient& http, const String& path);

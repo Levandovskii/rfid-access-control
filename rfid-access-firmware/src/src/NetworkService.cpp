@@ -5,11 +5,11 @@
 #include <Arduino.h>
 
 NetworkService::NetworkService(WifiConnection& wifi, ApiClient& api, AccessCache& cache,
-                               OfflineJournal& journal, QueueHandle_t requestQueue,
-                               QueueHandle_t resultQueue, QueueHandle_t commandQueue,
-                               QueueHandle_t statusQueue)
-    : m_wifi(wifi), m_api(api), m_cache(cache), m_journal(journal), m_requestQueue(requestQueue),
-      m_resultQueue(resultQueue), m_commandQueue(commandQueue), m_statusQueue(statusQueue) {
+                               OfflineJournal& journal, SharedState& shared,
+                               QueueHandle_t requestQueue, QueueHandle_t resultQueue,
+                               QueueHandle_t commandQueue)
+    : m_wifi(wifi), m_api(api), m_cache(cache), m_journal(journal), m_shared(shared),
+      m_requestQueue(requestQueue), m_resultQueue(resultQueue), m_commandQueue(commandQueue) {
 }
 
 void NetworkService::begin() {
@@ -23,28 +23,58 @@ void NetworkService::update() {
         m_listDirty = true;
     }
     m_wasWifiConnected = wifiConnected;
-    if (!wifiConnected) {
-        m_serverReachable = false;
+    m_shared.wifiConnected.store(wifiConnected);
+
+    if (handleAccessRequests()) {
+        return;
     }
-    publishStatus();
-    handleAccessRequests();
-    if (wifiConnected) {
-        handleAccessList();
-        if (!m_backoff.isRunning()) {
-            pollCommands();
-        }
-        if (!m_journalBackoff.isRunning()) {
-            sendJournal();
-        }
+    if (!wifiConnected) {
+        return;
+    }
+    if (handleAccessList()) {
+        return;
+    }
+    if (!m_backoff.isRunning() && pollCommands()) {
+        return;
+    }
+    sendJournal();
+}
+
+bool NetworkService::handleAccessRequests() {
+    AccessRequest request{};
+    if (xQueueReceive(m_requestQueue, &request, 0) != pdTRUE) {
+        return false;
+    }
+    handleAccessRequest(request);
+    return true;
+}
+
+void NetworkService::handleAccessRequest(const AccessRequest& request) {
+    if (!m_wifi.isConnected()) {
+        sendResult(request, AccessStatus::UNAVAILABLE);
+        return;
+    }
+
+    const CheckResult result = m_api.checkAccess(String(request.uid));
+    switch (result.status) {
+    case CheckStatus::ALLOWED:
+        sendResult(request, AccessStatus::ALLOWED);
+        break;
+    case CheckStatus::DENIED:
+        sendResult(request, AccessStatus::DENIED);
+        break;
+    case CheckStatus::FAILED:
+        sendResult(request, AccessStatus::UNAVAILABLE);
+        break;
     }
 }
 
-void NetworkService::handleAccessList() {
+bool NetworkService::handleAccessList() {
     if (!m_listDirty && m_cache.isLoaded() && !m_listInterval.isDue()) {
-        return;
+        return false;
     }
     if (m_listBackoff.isRunning()) {
-        return;
+        return false;
     }
 
     char version[65] = {};
@@ -71,68 +101,26 @@ void NetworkService::handleAccessList() {
         m_listBackoff.start(30000);
         break;
     }
+    return true;
 }
 
-void NetworkService::publishStatus() {
-    const NetworkStatus status{
-        .wifiConnected = m_wifi.isConnected(),
-        .serverReachable = m_serverReachable,
-        .lastSuccessMs = m_lastSuccessMs,
-    };
-    xQueueOverwrite(m_statusQueue, &status);
-}
-
-void NetworkService::handleAccessRequests() {
-    AccessRequest request{};
-    while (xQueueReceive(m_requestQueue, &request, 0) == pdTRUE) {
-        handleAccessRequest(request);
-    }
-}
-
-void NetworkService::handleAccessRequest(const AccessRequest& request) {
-    if (!m_wifi.isConnected()) {
-        sendResult(request, AccessStatus::UNAVAILABLE);
-        return;
-    }
-
-    const CheckResult result = m_api.checkAccess(String(request.uid));
-    switch (result.status) {
-    case CheckStatus::ALLOWED:
-        m_serverReachable = true;
-        m_lastSuccessMs = millis();
-        sendResult(request, AccessStatus::ALLOWED);
-        break;
-    case CheckStatus::DENIED:
-        m_serverReachable = true;
-        m_lastSuccessMs = millis();
-        sendResult(request, AccessStatus::DENIED);
-        break;
-    case CheckStatus::FAILED:
-        m_serverReachable = false;
-        sendResult(request, AccessStatus::UNAVAILABLE);
-        break;
-    }
-}
-
-void NetworkService::pollCommands() {
+bool NetworkService::pollCommands() {
     if (!m_pollInterval.isDue()) {
-        return;
+        return false;
     }
 
     const PollResult result = m_api.pollCommand();
     switch (result.status) {
     case PollStatus::COMMAND:
-        m_serverReachable = true;
-        m_lastSuccessMs = millis();
         if (result.command.type != "open") {
             Serial.printf("Unsupported command: %s\n", result.command.type.c_str());
-            return;
+            return true;
         }
         if (result.command.durationMs < 100 ||
             result.command.durationMs > config::MAX_UNLOCK_DURATION_MS) {
             Serial.printf("Command rejected, duration %u\n",
                           static_cast<unsigned>(result.command.durationMs));
-            return;
+            return true;
         }
         {
             const RemoteOpenCommand command{
@@ -143,38 +131,43 @@ void NetworkService::pollCommands() {
                 Serial.println("Command queue is full");
             }
         }
-        break;
+        return true;
     case PollStatus::NO_COMMAND:
-        m_serverReachable = true;
-        m_lastSuccessMs = millis();
-        break;
+        return true;
     case PollStatus::FAILED:
-        m_serverReachable = false;
         m_backoff.start(config::COMMAND_BACKOFF_MS);
-        break;
+        return true;
     }
+    return true;
 }
 
-void NetworkService::sendJournal() {
-    if (!m_journal.hasEvents()) {
-        return;
+bool NetworkService::sendJournal() {
+    if (!m_journal.hasEvents() || m_journalBackoff.isRunning()) {
+        return false;
     }
 
     OfflineEvent batch[10] = {};
     const std::size_t count = m_journal.snapshot(batch, 10);
     if (count == 0) {
-        return;
+        return false;
     }
 
     char bootId[17] = {};
     m_journal.bootId(bootId, sizeof(bootId));
-    if (m_api.sendEvents(bootId, millis(), batch, count) != EventUploadStatus::OK) {
-        m_journalBackoff.start(30000);
-        return;
+    const EventUploadStatus status = m_api.sendEvents(bootId, batch, count);
+    if (status == EventUploadStatus::OK) {
+        m_journal.ackThrough(batch[count - 1].eventId);
+        Serial.printf("Offline events uploaded: %u\n", static_cast<unsigned>(count));
+        return true;
+    }
+    if (status == EventUploadStatus::REJECTED) {
+        m_journal.ackThrough(batch[count - 1].eventId);
+        Serial.printf("Offline batch rejected: %u\n", static_cast<unsigned>(count));
+        return true;
     }
 
-    m_journal.ackThrough(batch[count - 1].eventId);
-    Serial.printf("Offline events uploaded: %u\n", static_cast<unsigned>(count));
+    m_journalBackoff.start(30000);
+    return true;
 }
 
 void NetworkService::sendResult(const AccessRequest& request, AccessStatus status) {

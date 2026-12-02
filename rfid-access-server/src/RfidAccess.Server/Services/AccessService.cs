@@ -5,7 +5,7 @@ using RfidAccess.Server.Domain;
 
 namespace RfidAccess.Server.Services;
 
-public sealed record AccessDecision(bool Allowed, string Name, string Reason);
+public sealed record AccessDecision(bool Allowed, string Reason);
 
 public class AccessService(AppDbContext db, ILogger<AccessService> logger)
 {
@@ -50,6 +50,6 @@ public class AccessService(AppDbContext db, ILogger<AccessService> logger)
             allowed,
             reason);
 
-        return new AccessDecision(allowed, allowed ? card!.User!.Name : string.Empty, reason);
+        return new AccessDecision(allowed, reason);
     }
 }

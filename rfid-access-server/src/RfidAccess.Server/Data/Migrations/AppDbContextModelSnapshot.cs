@@ -174,6 +174,10 @@ namespace RfidAccess.Server.Data.Migrations
 
                     b.HasIndex("DeviceId", "IssuedAtUtc");
 
+                    b.HasIndex("DeviceId", "Type")
+                        .IsUnique()
+                        .HasFilter("\"IssuedAtUtc\" IS NULL AND \"Type\" = 'open'");
+
                     b.ToTable("Commands");
                 });
 

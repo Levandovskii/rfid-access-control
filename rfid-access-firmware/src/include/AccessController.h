@@ -17,8 +17,8 @@
 class AccessController {
   public:
     AccessController(RfidReader& reader, Indicator& indicator, Lock& lock, AccessCache& cache,
-                     OfflineJournal& journal, QueueHandle_t requestQueue, QueueHandle_t resultQueue,
-                     QueueHandle_t commandQueue, QueueHandle_t statusQueue);
+                     OfflineJournal& journal, SharedState& shared, QueueHandle_t requestQueue,
+                     QueueHandle_t resultQueue, QueueHandle_t commandQueue);
     void update();
 
   private:
@@ -33,10 +33,10 @@ class AccessController {
     Lock& m_lock;
     AccessCache& m_cache;
     OfflineJournal& m_journal;
+    SharedState& m_shared;
     QueueHandle_t m_requestQueue;
     QueueHandle_t m_resultQueue;
     QueueHandle_t m_commandQueue;
-    QueueHandle_t m_statusQueue;
     Timer m_cooldown;
     Timer m_timeout;
     uint32_t m_nextRequestId = 1;

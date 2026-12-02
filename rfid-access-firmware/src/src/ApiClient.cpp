@@ -9,7 +9,7 @@
 namespace {
 
 CheckResult failedResult() {
-    return {.status = CheckStatus::FAILED, .userName = String()};
+    return {.status = CheckStatus::FAILED};
 }
 
 } // namespace
@@ -41,11 +41,12 @@ CheckResult ApiClient::checkAccess(const String& uid) {
         Serial.println("Access check failed, invalid JSON");
         return failedResult();
     }
-    const bool allowed = response["allowed"] | false;
-    return {
-        .status = allowed ? CheckStatus::ALLOWED : CheckStatus::DENIED,
-        .userName = String(response["name"] | ""),
-    };
+    const JsonVariant allowed = response["allowed"];
+    if (!allowed.is<bool>()) {
+        Serial.println("Access check failed, missing allowed flag");
+        return failedResult();
+    }
+    return {.status = allowed.as<bool>() ? CheckStatus::ALLOWED : CheckStatus::DENIED};
 }
 
 PollResult ApiClient::pollCommand() {
@@ -71,11 +72,12 @@ PollResult ApiClient::pollCommand() {
     }
     const uint32_t id = response["id"] | 0U;
     const String type = String(response["type"] | "");
-    const uint32_t durationMs = response["durationMs"] | config::UNLOCK_DURATION_MS;
-    if (id == 0 || type.isEmpty()) {
+    const JsonVariant duration = response["durationMs"];
+    if (id == 0 || type.isEmpty() || !duration.is<uint32_t>() || duration.as<uint32_t>() == 0) {
         Serial.println("Command poll failed, incomplete command");
         return {.status = PollStatus::FAILED, .command = {}};
     }
+    const uint32_t durationMs = duration.as<uint32_t>();
     return {
         .status = PollStatus::COMMAND,
         .command = {.id = id, .type = type, .durationMs = durationMs},
@@ -135,11 +137,10 @@ AccessListStatus ApiClient::fetchAccessList(const char* currentVersion, AccessLi
     return AccessListStatus::UPDATED;
 }
 
-EventUploadStatus ApiClient::sendEvents(const char* bootId, uint32_t sentUptimeMs,
-                                        const OfflineEvent* events, std::size_t count) {
+EventUploadStatus ApiClient::sendEvents(const char* bootId, const OfflineEvent* events,
+                                        std::size_t count) {
     JsonDocument request;
     request["bootId"] = bootId;
-    request["sentUptimeMs"] = sentUptimeMs;
     JsonArray items = request["events"].to<JsonArray>();
     for (std::size_t i = 0; i < count; ++i) {
         JsonObject item = items.add<JsonObject>();
@@ -158,11 +159,14 @@ EventUploadStatus ApiClient::sendEvents(const char* bootId, uint32_t sentUptimeM
     }
     const int statusCode = http.POST(body);
     http.end();
-    if (statusCode != HTTP_CODE_OK) {
-        Serial.printf("Event upload failed, HTTP %d\n", statusCode);
-        return EventUploadStatus::FAILED;
+    if (statusCode == HTTP_CODE_OK) {
+        return EventUploadStatus::OK;
     }
-    return EventUploadStatus::OK;
+    Serial.printf("Event upload failed, HTTP %d\n", statusCode);
+    if (statusCode == HTTP_CODE_BAD_REQUEST || statusCode == HTTP_CODE_CONFLICT) {
+        return EventUploadStatus::REJECTED;
+    }
+    return EventUploadStatus::FAILED;
 }
 
 bool ApiClient::prepare(HTTPClient& http, const String& path) {

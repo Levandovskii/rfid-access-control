@@ -43,9 +43,12 @@ void OfflineJournal::add(const char* uid, OfflineDecision decision, OfflineReaso
     }
 
     if (m_count == CAPACITY) {
+        if (!m_overflowReported) {
+            Serial.println("Offline journal overflow, dropping oldest events");
+            m_overflowReported = true;
+        }
         m_head = (m_head + 1) % CAPACITY;
         --m_count;
-        ++m_dropped;
     }
 
     const std::size_t index = (m_head + m_count) % CAPACITY;
@@ -83,6 +86,9 @@ void OfflineJournal::ackThrough(uint32_t lastEventId) {
         m_head = (m_head + 1) % CAPACITY;
         --m_count;
     }
+    if (m_count < CAPACITY) {
+        m_overflowReported = false;
+    }
     xSemaphoreGive(m_mutex);
 }
 
@@ -93,24 +99,6 @@ bool OfflineJournal::hasEvents() const {
     const bool hasEvents = m_count > 0;
     xSemaphoreGive(m_mutex);
     return hasEvents;
-}
-
-std::size_t OfflineJournal::count() const {
-    if (m_mutex == nullptr || xSemaphoreTake(m_mutex, pdMS_TO_TICKS(10)) != pdTRUE) {
-        return 0;
-    }
-    const std::size_t value = m_count;
-    xSemaphoreGive(m_mutex);
-    return value;
-}
-
-std::size_t OfflineJournal::dropped() const {
-    if (m_mutex == nullptr || xSemaphoreTake(m_mutex, pdMS_TO_TICKS(10)) != pdTRUE) {
-        return 0;
-    }
-    const std::size_t value = m_dropped;
-    xSemaphoreGive(m_mutex);
-    return value;
 }
 
 void OfflineJournal::bootId(char* out, std::size_t size) const {

@@ -68,7 +68,7 @@ public static class DeviceEndpoints
         }
 
         var decision = await accessService.CheckAsync(device, uid, cancellationToken);
-        return Results.Ok(new AccessCheckResponse(decision.Allowed, decision.Name));
+        return Results.Ok(new AccessCheckResponse(decision.Allowed));
     }
 
     private static async Task<IResult> GetCommandAsync(

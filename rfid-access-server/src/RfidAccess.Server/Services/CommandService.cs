@@ -9,17 +9,25 @@ public class CommandService(AppDbContext db)
 {
     public async Task<Command?> DequeueAsync(Device device, CancellationToken cancellationToken)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var command = await db.Commands
-            .Where(entry => entry.DeviceId == device.Id && entry.IssuedAtUtc == null)
-            .OrderBy(entry => entry.Id)
+            .FromSql($"""
+                SELECT * FROM "Commands"
+                WHERE "DeviceId" = {device.Id} AND "IssuedAtUtc" IS NULL
+                ORDER BY "Id"
+                FOR UPDATE SKIP LOCKED
+                LIMIT 1
+                """)
             .FirstOrDefaultAsync(cancellationToken);
         if (command is null)
         {
+            await transaction.CommitAsync(cancellationToken);
             return null;
         }
 
         command.IssuedAtUtc = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return command;
     }
 
@@ -46,7 +54,24 @@ public class CommandService(AppDbContext db)
             CreatedAtUtc = DateTimeOffset.UtcNow,
         };
         db.Commands.Add(command);
-        await db.SaveChangesAsync(cancellationToken);
-        return command;
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return command;
+        }
+        catch (DbUpdateException)
+        {
+            db.Entry(command).State = EntityState.Detached;
+            var existing = await db.Commands.FirstOrDefaultAsync(
+                entry => entry.DeviceId == device.Id
+                    && entry.Type == "open"
+                    && entry.IssuedAtUtc == null,
+                cancellationToken);
+            if (existing is not null)
+            {
+                return existing;
+            }
+            throw;
+        }
     }
 }
