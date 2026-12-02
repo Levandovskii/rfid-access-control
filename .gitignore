@@ -5,7 +5,8 @@ bin/
 obj/
 __pycache__/
 *.user
-rfid-access-firmware/src/include/Secrets.h
+rfid-access-firmware/include/Secrets.h
+rfid-access-server/artifacts/
 report/main.pdf
 report/Пояснительная записка.pdf
 report.tar.gz

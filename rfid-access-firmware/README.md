@@ -5,13 +5,13 @@ ESP32 firmware for the RFID access control course project.
 ## Build
 
 ```bash
-cp firmware/include/Secrets.example.h firmware/include/Secrets.h
+cp include/Secrets.example.h include/Secrets.h
 pio run
 pio run -t upload
 pio device monitor
 ```
 
-PlatformIO project: `firmware/`. Toolchain: pioarduino, Arduino-ESP32 3.x, C++20.
+PlatformIO project: repository root. Toolchain: pioarduino, Arduino-ESP32 3.x, C++20.
 
 ## Architecture
 
