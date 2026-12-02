@@ -1,12 +1,12 @@
 # RFID access control course project
 
-Учебный проект: устройство контроля доступа на базе RFID/NFC с удалённым управлением.
-Состав: прошивка ESP32, сервер ASP.NET Core, пояснительная записка Typst, чертежи и материалы кафедры.
+Данный курсовой проект представляет устройство контроля доступа на базе RFID/NFC с удалённым управлением.
+Состав репозиторий прошивка ESP32, сервер ASP.NET Core, пояснительная записка Typst, чертежи и материалы кафедры.
 
 ## Состав репозитория
 
 ```text
-report/                  пояснительная записка Typst
+report/                  пояснительная записка
 rfid-access-firmware/    PlatformIO-проект ESP32
 rfid-access-server/      ASP.NET Core Minimal API
 schemes/                 чертежи Visio и PDF
@@ -37,8 +37,8 @@ typst compile --root ../ main.typ main.pdf
 
 ```bash
 cd rfid-access-firmware/src
-cp include/Secrets.example.h include/Secrets.h
-# заполнить Wi-Fi, baseUrl, deviceId и apiKey
+test -f include/Secrets.h || cp include/Secrets.example.h include/Secrets.h
+# локальные Wi-Fi, baseUrl, deviceId и apiKey
 pio run
 pio run -t upload
 pio device monitor
@@ -52,10 +52,13 @@ pio device monitor
 createdb -U postgres -O "$USER" rfid_access
 cd rfid-access-server
 dotnet tool restore
-dotnet user-secrets set "Admin:ApiKey" "<admin-key>" --project src/RfidAccess.Server
+dotnet user-secrets set "Admin:ApiKey" "dev-admin-key" --project src/RfidAccess.Server
 dotnet ef database update --project src/RfidAccess.Server --startup-project src/RfidAccess.Server
 dotnet run --project src/RfidAccess.Server
 ```
+
+`Admin:ApiKey` — произвольная строка для заголовка `X-Admin-Key`, а не GitHub-токен и не ключ устройства.
+Для локального демо достаточно `dev-admin-key`; для реального использования задайте случайную строку.
 
 Сервер слушает `0.0.0.0:5155`. Swagger: `http://localhost:5155/swagger`.
 Строка подключения находится в `src/RfidAccess.Server/appsettings.json`; при другом пользователе PostgreSQL её нужно изменить.
