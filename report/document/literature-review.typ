@@ -42,7 +42,7 @@
 Серверную часть удобно реализовать как веб-API на ASP.NET Core~@aspnet-webapi, а список пользователей и журнал проходов хранить в реляционной базе данных PostgreSQL~@postgresql.
 Для ручной проверки и управления API можно использовать автоматически формируемую документацию Swagger.
 
-Программу для микроконтроллера можно написать на языке C++ с использованием Arduino framework~@arduino-esp32 в среде PlatformIO~@platformio. В качестве среды PlatformIO используется расширение для JetBrains Clion "PlatformIO for Clion".
+Программу для микроконтроллера можно написать на языке C++ с использованием Arduino framework~@arduino-esp32 в среде PlatformIO~@platformio. В качестве среды PlatformIO используется расширение для JetBrains CLion "PlatformIO for CLion".
 В данной среде есть готовые средства для работы с GPIO, SPI, Wi-Fi и сетевыми протоколами, что обеспечивает удобство разработки.
 
 Итак, набор из ESP32, MFRC522, реле с транзисторным ключом, Wi-Fi с HTTP и
