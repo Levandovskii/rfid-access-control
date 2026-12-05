@@ -11,7 +11,7 @@ pio run -t upload
 pio device monitor
 ```
 
-PlatformIO project: repository root. Toolchain: pioarduino, Arduino-ESP32 3.x, C++20.
+PlatformIO project: `rfid-access-firmware`. Toolchain: pioarduino, Arduino-ESP32 3.x, C++20.
 
 ## Architecture
 
@@ -25,7 +25,8 @@ Queues carry fixed-size messages only:
 - `AccessRequest` (control to network)
 - `AccessResult` (network to control)
 - `RemoteOpenCommand` (network to control)
-- `NetworkStatus` (network to control, overwritten)
+
+The Wi-Fi state is shared through an atomic flag rather than a queue.
 
 The network task may block on HTTP; the control task keeps updating the lock and indication.
 
