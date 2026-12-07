@@ -14,6 +14,13 @@
 #include "RfidReader.h"
 #include "Timer.h"
 
+enum class OfflineCause : uint8_t {
+    WIFI_DOWN,
+    SERVER_UNAVAILABLE,
+    TIMEOUT,
+    QUEUE_FULL,
+};
+
 class AccessController {
   public:
     AccessController(RfidReader& reader, Indicator& indicator, Lock& lock, AccessCache& cache,
@@ -26,7 +33,7 @@ class AccessController {
     void handleResult();
     void handleCommand();
     void handleTimeout();
-    void handleOffline(const char* uid);
+    void handleOffline(const char* uid, OfflineCause cause);
 
     RfidReader& m_reader;
     Indicator& m_indicator;

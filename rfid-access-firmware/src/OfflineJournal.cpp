@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include <Arduino.h>
+#include <esp_log.h>
 #include <esp_random.h>
 
 const char* offlineDecisionName(OfflineDecision decision) {
@@ -44,7 +45,7 @@ void OfflineJournal::add(const char* uid, OfflineDecision decision, OfflineReaso
 
     if (m_count == CAPACITY) {
         if (!m_overflowReported) {
-            Serial.println("Offline journal overflow, dropping oldest events");
+            ESP_LOGW("journal", "overflow dropping oldest events");
             m_overflowReported = true;
         }
         m_head = (m_head + 1) % CAPACITY;

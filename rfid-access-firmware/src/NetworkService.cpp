@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include <Arduino.h>
+#include <esp_log.h>
 
 NetworkService::NetworkService(WifiConnection& wifi, ApiClient& api, AccessCache& cache,
                                OfflineJournal& journal, SharedState& shared,
@@ -83,11 +84,11 @@ bool NetworkService::handleAccessList() {
     switch (status) {
     case AccessListStatus::UPDATED:
         if (m_cache.replace(m_list)) {
-            Serial.printf("Access list updated: %u cards\n", static_cast<unsigned>(m_list.count));
+            ESP_LOGI("net", "access-list updated cards=%u", static_cast<unsigned>(m_list.count));
             m_listDirty = false;
             m_listInterval.reset();
         } else {
-            Serial.println("Access list store failed");
+            ESP_LOGE("net", "access-list store failed");
             m_listDirty = true;
             m_listBackoff.start(30000);
         }
@@ -113,13 +114,13 @@ bool NetworkService::pollCommands() {
     switch (result.status) {
     case PollStatus::COMMAND:
         if (result.command.type != "open") {
-            Serial.printf("Unsupported command: %s\n", result.command.type.c_str());
+            ESP_LOGW("net", "unsupported-command type=%s", result.command.type.c_str());
             return true;
         }
         if (result.command.durationMs < 100 ||
             result.command.durationMs > config::MAX_UNLOCK_DURATION_MS) {
-            Serial.printf("Command rejected, duration %u\n",
-                          static_cast<unsigned>(result.command.durationMs));
+            ESP_LOGW("net", "command rejected duration=%u",
+                 static_cast<unsigned>(result.command.durationMs));
             return true;
         }
         {
@@ -128,7 +129,7 @@ bool NetworkService::pollCommands() {
                 .durationMs = result.command.durationMs,
             };
             if (xQueueSend(m_commandQueue, &command, 0) != pdTRUE) {
-                Serial.println("Command queue is full");
+                ESP_LOGW("net", "command-queue full");
             }
         }
         return true;
@@ -157,12 +158,12 @@ bool NetworkService::sendJournal() {
     const EventUploadStatus status = m_api.sendEvents(bootId, batch, count);
     if (status == EventUploadStatus::OK) {
         m_journal.ackThrough(batch[count - 1].eventId);
-        Serial.printf("Offline events uploaded: %u\n", static_cast<unsigned>(count));
+        ESP_LOGI("net", "offline-events uploaded count=%u", static_cast<unsigned>(count));
         return true;
     }
     if (status == EventUploadStatus::REJECTED) {
         m_journal.ackThrough(batch[count - 1].eventId);
-        Serial.printf("Offline batch rejected: %u\n", static_cast<unsigned>(count));
+        ESP_LOGW("net", "offline-events rejected count=%u", static_cast<unsigned>(count));
         return true;
     }
 
@@ -176,6 +177,6 @@ void NetworkService::sendResult(const AccessRequest& request, AccessStatus statu
     result.status = status;
     std::strncpy(result.uid, request.uid, UID_TEXT_CAPACITY - 1);
     if (xQueueSend(m_resultQueue, &result, 0) != pdTRUE) {
-        Serial.println("Access result queue is full");
+        ESP_LOGW("net", "result-queue full");
     }
 }

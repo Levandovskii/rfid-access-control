@@ -4,6 +4,7 @@
 
 #include <Arduino.h>
 #include <SPI.h>
+#include <esp_log.h>
 
 RfidReader::RfidReader(const RfidPins& pins) : m_pins(pins), m_reader(pins.ss, pins.reset) {
 }
@@ -12,7 +13,7 @@ void RfidReader::begin() {
     SPI.begin(m_pins.sck, m_pins.miso, m_pins.mosi, m_pins.ss);
     m_reader.PCD_Init();
     const byte version = m_reader.PCD_ReadRegister(MFRC522::VersionReg);
-    Serial.printf("MFRC522 version: 0x%02X\n", version);
+    ESP_LOGI("rfid", "version=0x%02X", version);
 }
 
 std::optional<RfidUid> RfidReader::readUid() {
@@ -23,7 +24,8 @@ std::optional<RfidUid> RfidReader::readUid() {
         return std::nullopt;
     }
     if (m_reader.uid.size == 0 || m_reader.uid.size > 7) {
-        Serial.printf("Unsupported UID length: %u\n", static_cast<unsigned>(m_reader.uid.size));
+        ESP_LOGW("rfid", "unsupported-uid length=%u",
+                 static_cast<unsigned>(m_reader.uid.size));
         m_reader.PICC_HaltA();
         m_reader.PCD_StopCrypto1();
         return std::nullopt;

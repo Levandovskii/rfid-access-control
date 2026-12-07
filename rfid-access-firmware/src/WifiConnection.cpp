@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 #include <WiFi.h>
+#include <esp_log.h>
 
 WifiConnection::WifiConnection(const WifiCredentials& credentials) : m_credentials(credentials) {
 }
@@ -17,9 +18,9 @@ void WifiConnection::update() {
     if (connected != m_wasConnected) {
         m_wasConnected = connected;
         if (connected) {
-            Serial.printf("Wi-Fi connected, IP: %s\n", WiFi.localIP().toString().c_str());
+            ESP_LOGI("wifi", "connected ip=%s", WiFi.localIP().toString().c_str());
         } else {
-            Serial.println("Wi-Fi connection lost");
+            ESP_LOGW("wifi", "disconnected");
         }
     }
     if (connected || !m_retryInterval.isDue()) {

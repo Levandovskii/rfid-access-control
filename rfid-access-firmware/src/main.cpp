@@ -1,6 +1,7 @@
 #include <memory>
 
 #include <Arduino.h>
+#include <esp_log.h>
 #include <esp_task_wdt.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
@@ -40,7 +41,7 @@ std::unique_ptr<NetworkService> network;
 void controlTask(void* parameter) {
     (void)parameter;
     if (esp_task_wdt_add(nullptr) != ESP_OK) {
-        Serial.println("Control task watchdog subscription failed");
+        ESP_LOGE("main", "control task watchdog subscription failed");
     }
     reader.begin();
     indicator.begin();
@@ -54,7 +55,7 @@ void controlTask(void* parameter) {
 void networkTask(void* parameter) {
     (void)parameter;
     if (esp_task_wdt_add(nullptr) != ESP_OK) {
-        Serial.println("Network task watchdog subscription failed");
+        ESP_LOGE("main", "network task watchdog subscription failed");
     }
     network->begin();
     for (;;) {
@@ -78,7 +79,7 @@ void setup() {
     lock.begin();
 
     if (!createQueues()) {
-        Serial.println("Queue creation failed");
+        ESP_LOGE("main", "queue creation failed");
         return;
     }
 
@@ -90,10 +91,10 @@ void setup() {
         wifi, api, cache, journal, shared, requestQueue, resultQueue, commandQueue);
 
     if (xTaskCreatePinnedToCore(controlTask, "control", 6144, nullptr, 3, nullptr, 1) != pdPASS) {
-        Serial.println("Control task creation failed");
+        ESP_LOGE("main", "control task creation failed");
     }
     if (xTaskCreatePinnedToCore(networkTask, "network", 12288, nullptr, 2, nullptr, 0) != pdPASS) {
-        Serial.println("Network task creation failed");
+        ESP_LOGE("main", "network task creation failed");
     }
     vTaskDelete(nullptr);
 }

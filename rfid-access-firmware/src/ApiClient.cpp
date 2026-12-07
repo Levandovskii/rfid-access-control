@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include <ArduinoJson.h>
+#include <esp_log.h>
 
 #include "Crypto.h"
 
@@ -32,18 +33,18 @@ CheckResult ApiClient::checkAccess(const String& uid) {
     const String payload = statusCode == HTTP_CODE_OK ? http.getString() : String();
     http.end();
     if (statusCode != HTTP_CODE_OK) {
-        Serial.printf("Access check failed, HTTP %d\n", statusCode);
+        ESP_LOGW("net", "access-check failed status=%d", statusCode);
         return failedResult();
     }
 
     JsonDocument response;
     if (deserializeJson(response, payload)) {
-        Serial.println("Access check failed, invalid JSON");
+        ESP_LOGW("net", "access-check failed reason=invalid-json");
         return failedResult();
     }
     const JsonVariant allowed = response["allowed"];
     if (!allowed.is<bool>()) {
-        Serial.println("Access check failed, missing allowed flag");
+        ESP_LOGW("net", "access-check failed reason=missing-allowed");
         return failedResult();
     }
     return {.status = allowed.as<bool>() ? CheckStatus::ALLOWED : CheckStatus::DENIED};
@@ -61,20 +62,20 @@ PollResult ApiClient::pollCommand() {
         return {.status = PollStatus::NO_COMMAND, .command = {}};
     }
     if (statusCode != HTTP_CODE_OK) {
-        Serial.printf("Command poll failed, HTTP %d\n", statusCode);
+        ESP_LOGW("net", "command-poll failed status=%d", statusCode);
         return {.status = PollStatus::FAILED, .command = {}};
     }
 
     JsonDocument response;
     if (deserializeJson(response, payload)) {
-        Serial.println("Command poll failed, invalid JSON");
+        ESP_LOGW("net", "command-poll failed reason=invalid-json");
         return {.status = PollStatus::FAILED, .command = {}};
     }
     const uint32_t id = response["id"] | 0U;
     const String type = String(response["type"] | "");
     const JsonVariant duration = response["durationMs"];
     if (id == 0 || type.isEmpty() || !duration.is<uint32_t>() || duration.as<uint32_t>() == 0) {
-        Serial.println("Command poll failed, incomplete command");
+        ESP_LOGW("net", "command-poll failed reason=incomplete-command");
         return {.status = PollStatus::FAILED, .command = {}};
     }
     const uint32_t durationMs = duration.as<uint32_t>();
@@ -102,25 +103,25 @@ AccessListStatus ApiClient::fetchAccessList(const char* currentVersion, AccessLi
         return AccessListStatus::NOT_MODIFIED;
     }
     if (statusCode != HTTP_CODE_OK) {
-        Serial.printf("Access list failed, HTTP %d\n", statusCode);
+        ESP_LOGW("net", "access-list failed status=%d", statusCode);
         return AccessListStatus::FAILED;
     }
 
     JsonDocument response;
     if (deserializeJson(response, payload)) {
-        Serial.println("Access list failed, invalid JSON");
+        ESP_LOGW("net", "access-list failed reason=invalid-json");
         return AccessListStatus::FAILED;
     }
     const char* version = response["version"].as<const char*>();
     if (version == nullptr ||
         !crypto::hexToBytes(version, out.version.data(), out.version.size())) {
-        Serial.println("Access list failed, invalid version");
+        ESP_LOGW("net", "access-list failed reason=invalid-version");
         return AccessListStatus::FAILED;
     }
 
     JsonArray hashes = response["hashes"].as<JsonArray>();
     if (hashes.isNull() || hashes.size() > ACCESS_LIST_MAX) {
-        Serial.println("Access list failed, invalid hash array");
+        ESP_LOGW("net", "access-list failed reason=invalid-hash-array");
         return AccessListStatus::FAILED;
     }
 
@@ -128,7 +129,7 @@ AccessListStatus ApiClient::fetchAccessList(const char* currentVersion, AccessLi
     for (JsonVariant value : hashes) {
         const char* hex = value.as<const char*>();
         if (hex == nullptr || !crypto::hexToBytes(hex, out.hashes[out.count].data(), HASH_SIZE)) {
-            Serial.println("Access list failed, invalid hash");
+            ESP_LOGW("net", "access-list failed reason=invalid-hash");
             return AccessListStatus::FAILED;
         }
         ++out.count;
@@ -162,7 +163,7 @@ EventUploadStatus ApiClient::sendEvents(const char* bootId, const OfflineEvent* 
     if (statusCode == HTTP_CODE_OK) {
         return EventUploadStatus::OK;
     }
-    Serial.printf("Event upload failed, HTTP %d\n", statusCode);
+    ESP_LOGW("net", "event-upload failed status=%d", statusCode);
     if (statusCode == HTTP_CODE_BAD_REQUEST || statusCode == HTTP_CODE_CONFLICT) {
         return EventUploadStatus::REJECTED;
     }

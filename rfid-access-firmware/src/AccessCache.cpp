@@ -6,6 +6,7 @@
 
 #include <Arduino.h>
 #include <esp_crc.h>
+#include <esp_log.h>
 
 #include "Crypto.h"
 
@@ -43,12 +44,12 @@ void AccessCache::begin(const char* deviceId) {
     crypto::sha256DeviceId(m_deviceId, m_deviceIdHash);
     m_mutex = xSemaphoreCreateMutex();
     if (m_mutex == nullptr) {
-        Serial.println("Access cache mutex creation failed");
+        ESP_LOGE("cache", "mutex creation failed");
         return;
     }
     m_preferencesOpen = m_preferences.begin("access", false);
     if (!m_preferencesOpen) {
-        Serial.println("Access cache NVS open failed");
+        ESP_LOGE("cache", "nvs open failed");
         return;
     }
 
