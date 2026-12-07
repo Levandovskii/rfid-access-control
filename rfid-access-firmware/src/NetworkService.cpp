@@ -20,7 +20,11 @@ void NetworkService::begin() {
 void NetworkService::update() {
     m_wifi.update();
     const bool wifiConnected = m_wifi.isConnected();
-    if (wifiConnected && !m_wasWifiConnected) {
+    const bool reconnected = wifiConnected && !m_wasWifiConnected;
+    if (reconnected || (wifiConnected && m_resolveInterval.isDue())) {
+        m_api.resolveServer();
+    }
+    if (reconnected) {
         m_listDirty = true;
     }
     m_wasWifiConnected = wifiConnected;

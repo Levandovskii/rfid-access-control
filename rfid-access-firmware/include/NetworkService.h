@@ -39,6 +39,7 @@ class NetworkService {
     QueueHandle_t m_commandQueue;
     Interval m_pollInterval{config::COMMAND_POLL_INTERVAL_MS};
     Interval m_listInterval{600000};
+    Interval m_resolveInterval{300000};
     Timer m_backoff;
     Timer m_listBackoff;
     Timer m_journalBackoff;

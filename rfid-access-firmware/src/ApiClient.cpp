@@ -1,8 +1,11 @@
 #include "ApiClient.h"
 
 #include <algorithm>
+#include <cstdio>
 
+#include <Arduino.h>
 #include <ArduinoJson.h>
+#include <ESPmDNS.h>
 #include <esp_log.h>
 
 #include "Crypto.h"
@@ -15,7 +18,41 @@ CheckResult failedResult() {
 
 } // namespace
 
-ApiClient::ApiClient(const ServerSettings& settings) : m_settings(settings) {
+ApiClient::ApiClient(const ServerSettings& settings)
+    : m_settings(settings), m_baseUrl(settings.baseUrl) {
+}
+
+void ApiClient::resolveServer() {
+    const char* host = m_settings.mdnsHost;
+    if (host == nullptr || host[0] == '\0') {
+        m_baseUrl = m_settings.baseUrl;
+        return;
+    }
+
+    if (!m_mdnsStarted) {
+        m_mdnsStarted = MDNS.begin("rfid-access");
+        if (!m_mdnsStarted) {
+            ESP_LOGW("net", "mdns init failed, using fallback");
+            m_baseUrl = m_settings.baseUrl;
+            return;
+        }
+    }
+
+    const IPAddress address = MDNS.queryHost(host);
+    if (address[0] == 0 && address[1] == 0 && address[2] == 0 && address[3] == 0) {
+        ESP_LOGW("net", "mdns resolve failed host=%s, using fallback", host);
+        m_baseUrl = m_settings.baseUrl;
+        return;
+    }
+
+    const uint16_t port = m_settings.port == 0 ? 5155 : m_settings.port;
+    char buffer[64] = {};
+    std::snprintf(buffer, sizeof(buffer), "http://%u.%u.%u.%u:%u",
+                  static_cast<unsigned>(address[0]), static_cast<unsigned>(address[1]),
+                  static_cast<unsigned>(address[2]), static_cast<unsigned>(address[3]),
+                  static_cast<unsigned>(port));
+    m_baseUrl = buffer;
+    ESP_LOGI("net", "mdns resolved host=%s url=%s", host, m_baseUrl.c_str());
 }
 
 CheckResult ApiClient::checkAccess(const String& uid) {
@@ -173,7 +210,7 @@ EventUploadStatus ApiClient::sendEvents(const char* bootId, const OfflineEvent* 
 bool ApiClient::prepare(HTTPClient& http, const String& path) {
     http.setConnectTimeout(config::HTTP_CONNECT_TIMEOUT_MS);
     http.setTimeout(config::HTTP_TIMEOUT_MS);
-    if (!http.begin(m_client, String(m_settings.baseUrl) + path)) {
+    if (!http.begin(m_client, m_baseUrl + path)) {
         return false;
     }
     http.addHeader("Content-Type", "application/json");

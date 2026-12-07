@@ -23,6 +23,8 @@ struct WifiCredentials {
 
 struct ServerSettings {
     const char* baseUrl;
+    const char* mdnsHost;
+    uint16_t port;
     const char* deviceId;
     const char* apiKey;
 };

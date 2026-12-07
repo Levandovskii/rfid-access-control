@@ -53,6 +53,7 @@ enum class EventUploadStatus {
 class ApiClient {
   public:
     explicit ApiClient(const ServerSettings& settings);
+    void resolveServer();
     [[nodiscard]] CheckResult checkAccess(const String& uid);
     [[nodiscard]] PollResult pollCommand();
     [[nodiscard]] AccessListStatus fetchAccessList(const char* currentVersion, AccessListData& out);
@@ -64,4 +65,6 @@ class ApiClient {
 
     ServerSettings m_settings;
     WiFiClient m_client;
+    String m_baseUrl;
+    bool m_mdnsStarted = false;
 };
