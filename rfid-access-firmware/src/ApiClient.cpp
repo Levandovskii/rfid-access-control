@@ -39,8 +39,8 @@ void ApiClient::resolveServer() {
     }
 
     const IPAddress address = MDNS.queryHost(host);
-    if (address[0] == 0 && address[1] == 0 && address[2] == 0 && address[3] == 0) {
-        ESP_LOGW("net", "mdns resolve failed host=%s, using fallback", host);
+    if (address[0] == 0 || address[0] == 127) {
+        ESP_LOGW("net", "mdns unusable address host=%s, using fallback", host);
         m_baseUrl = m_settings.baseUrl;
         return;
     }
