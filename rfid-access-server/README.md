@@ -19,7 +19,9 @@ dotnet run --project src/RfidAccess.Server
 ```
 
 The server listens on `0.0.0.0:5155` so the ESP32 can reach it over the local network.
-In `Secrets.h` set `baseUrl` to the PC address, for example `http://192.168.1.10:5155`.
+In the firmware `.env` set `RFID_SERVER_URL` to the PC address, for example `http://192.168.1.10:5155`,
+or set `RFID_MDNS_HOST` to the PC mDNS name and let the firmware resolve it.
+The device and the server must be on the same local network.
 
 Swagger UI: <http://localhost:5155/swagger>
 

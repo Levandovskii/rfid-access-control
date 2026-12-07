@@ -5,13 +5,22 @@ ESP32 firmware for the RFID access control course project.
 ## Build
 
 ```bash
-cp include/Secrets.example.h include/Secrets.h
+cp .env.example .env
+# fill in the Wi-Fi credentials, server address and device key
 pio run
 pio run -t upload
 pio device monitor
 ```
 
 PlatformIO project: `rfid-access-firmware`. Toolchain: pioarduino, Arduino-ESP32 3.x, C++20.
+
+## Configuration
+
+`include/Secrets.h` is generated from `.env` by `scripts/generate_secrets.py` at build time.
+`.env` and `Secrets.h` are ignored by git.
+
+`RFID_SERVER_URL` is the fallback static URL.
+When `RFID_MDNS_HOST` is set, the firmware resolves it on every Wi-Fi connection and every five minutes, and falls back to the static URL if resolution fails.
 
 ## Architecture
 

@@ -44,15 +44,17 @@ typst compile --root ../ main.typ main.pdf
 
 ```bash
 cd rfid-access-firmware
-test -f include/Secrets.h || cp include/Secrets.example.h include/Secrets.h
+cp .env.example .env
+# заполнить .env: Wi-Fi, адрес сервера, deviceId, apiKey
 pio run
 pio run -t upload
 pio device monitor
 ```
 
-Локальные Wi-Fi, адрес сервера, `deviceId` и `apiKey` хранятся в `include/Secrets.h`.
-Файл не входит в git; в репозитории есть только `Secrets.example.h`.
-Адрес сервера задаётся в `baseUrl`, например `http://192.168.1.100:5155`.
+`include/Secrets.h` генерируется из `.env` при сборке скриптом `scripts/generate_secrets.py`.
+`.env` и `Secrets.h` не входят в git.
+Адрес сервера задаётся либо `RFID_SERVER_URL` (резервный статический адрес), либо `RFID_MDNS_HOST`;
+при подключении к Wi-Fi прошивка разрешает mDNS-имя и повторяет разрешение раз в пять минут.
 
 ### Сервер
 
