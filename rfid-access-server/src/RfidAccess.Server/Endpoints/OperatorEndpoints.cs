@@ -60,6 +60,7 @@ public static class OperatorEndpoints
 
         var device = await db.Devices
             .AsNoTracking()
+            .OrderBy(entry => entry.Id)
             .FirstOrDefaultAsync(
                 entry => entry.PublicId == deviceId && entry.IsActive,
                 cancellationToken);

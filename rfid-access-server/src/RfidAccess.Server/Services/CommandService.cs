@@ -5,7 +5,7 @@ using RfidAccess.Server.Domain;
 
 namespace RfidAccess.Server.Services;
 
-public class CommandService(AppDbContext db)
+public class CommandService(AppDbContext db, ILogger<CommandService> logger)
 {
     public async Task<Command?> DequeueAsync(Device device, CancellationToken cancellationToken)
     {
@@ -18,6 +18,7 @@ public class CommandService(AppDbContext db)
                 FOR UPDATE SKIP LOCKED
                 LIMIT 1
                 """)
+            .OrderBy(command => command.Id)
             .FirstOrDefaultAsync(cancellationToken);
         if (command is null)
         {
@@ -36,13 +37,20 @@ public class CommandService(AppDbContext db)
         int durationMs,
         CancellationToken cancellationToken)
     {
-        var pending = await db.Commands.FirstOrDefaultAsync(
-            entry => entry.DeviceId == device.Id
-                && entry.Type == "open"
-                && entry.IssuedAtUtc == null,
-            cancellationToken);
+        var pending = await db.Commands
+            .OrderBy(entry => entry.Id)
+            .FirstOrDefaultAsync(
+                entry => entry.DeviceId == device.Id
+                    && entry.Type == "open"
+                    && entry.IssuedAtUtc == null,
+                cancellationToken);
         if (pending is not null)
         {
+            logger.LogInformation(
+                "open command device={DeviceId} command={CommandId} durationMs={DurationMs} reused=true",
+                device.PublicId,
+                pending.Id,
+                pending.DurationMs);
             return pending;
         }
 
@@ -57,18 +65,30 @@ public class CommandService(AppDbContext db)
         try
         {
             await db.SaveChangesAsync(cancellationToken);
+            logger.LogInformation(
+                "open command device={DeviceId} command={CommandId} durationMs={DurationMs} reused=false",
+                device.PublicId,
+                command.Id,
+                command.DurationMs);
             return command;
         }
         catch (DbUpdateException)
         {
             db.Entry(command).State = EntityState.Detached;
-            var existing = await db.Commands.FirstOrDefaultAsync(
-                entry => entry.DeviceId == device.Id
-                    && entry.Type == "open"
-                    && entry.IssuedAtUtc == null,
-                cancellationToken);
+            var existing = await db.Commands
+                .OrderBy(entry => entry.Id)
+                .FirstOrDefaultAsync(
+                    entry => entry.DeviceId == device.Id
+                        && entry.Type == "open"
+                        && entry.IssuedAtUtc == null,
+                    cancellationToken);
             if (existing is not null)
             {
+                logger.LogInformation(
+                    "open command device={DeviceId} command={CommandId} durationMs={DurationMs} reused=true",
+                    device.PublicId,
+                    existing.Id,
+                    existing.DurationMs);
                 return existing;
             }
             throw;

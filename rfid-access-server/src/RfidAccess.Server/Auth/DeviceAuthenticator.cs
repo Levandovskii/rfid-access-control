@@ -21,6 +21,7 @@ public static class DeviceAuthenticator
         var hash = ApiKeyHasher.Hash(apiKey);
         return await db.Devices
             .AsNoTracking()
+            .OrderBy(device => device.Id)
             .FirstOrDefaultAsync(
                 device => device.IsActive && device.ApiKeyHash.SequenceEqual(hash),
                 cancellationToken);

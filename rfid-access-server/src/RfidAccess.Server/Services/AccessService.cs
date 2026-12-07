@@ -17,6 +17,7 @@ public class AccessService(AppDbContext db, ILogger<AccessService> logger)
         var card = await db.Cards
             .Include(entry => entry.User)
             .AsNoTracking()
+            .OrderBy(entry => entry.Id)
             .FirstOrDefaultAsync(entry => entry.Uid == uid, cancellationToken);
 
         var allowed = card is { IsActive: true, User.IsActive: true, DeviceId: var deviceId }

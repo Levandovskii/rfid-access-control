@@ -11,7 +11,7 @@ public sealed record DeviceEventBatchOutcome(
     string? Error,
     int StatusCode);
 
-public class DeviceEventService(AppDbContext db)
+public class DeviceEventService(AppDbContext db, ILogger<DeviceEventService> logger)
 {
     private const int MaxEvents = 10;
 
@@ -153,6 +153,11 @@ public class DeviceEventService(AppDbContext db)
             return Error("event batch conflicts with stored data", StatusCodes.Status409Conflict);
         }
 
+        logger.LogInformation(
+            "offline events device={DeviceId} accepted={Accepted} duplicates={Duplicates}",
+            device.PublicId,
+            accepted,
+            duplicates);
         return new DeviceEventBatchOutcome(
             new DeviceEventBatchResponse(accepted, duplicates),
             null,

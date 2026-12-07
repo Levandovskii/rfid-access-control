@@ -4,6 +4,7 @@ using Microsoft.OpenApi;
 using RfidAccess.Server.Auth;
 using RfidAccess.Server.Data;
 using RfidAccess.Server.Endpoints;
+using RfidAccess.Server.Logging;
 using RfidAccess.Server.Services;
 using RfidAccess.Server.Swagger;
 
@@ -46,6 +47,7 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
+app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseSwagger();
 app.UseSwaggerUI();
 
