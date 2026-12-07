@@ -12,6 +12,7 @@ public:
     explicit Indicator(const IndicatorPins& pins);
     void begin() const;
     void update();
+    void setUnlocked(bool unlocked);
     void showGranted();
     void showDenied();
     void showError();
@@ -21,7 +22,6 @@ private:
     void updateBuzzer();
 
     IndicatorPins m_pins;
-    Timer m_greenTimer;
     Timer m_redTimer;
     Timer m_beepTimer;
     std::span<const uint16_t> m_pattern;

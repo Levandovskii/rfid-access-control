@@ -36,6 +36,7 @@ AccessController::AccessController(RfidReader& reader, Indicator& indicator, Loc
 
 void AccessController::update() {
     m_lock.update();
+    m_indicator.setUnlocked(m_lock.isOpen());
     m_indicator.update();
     handleResult();
     handleCommand();

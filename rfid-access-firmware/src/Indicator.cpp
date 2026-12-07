@@ -25,26 +25,26 @@ void Indicator::begin() const {
 }
 
 void Indicator::update() {
-    digitalWrite(m_pins.green, m_greenTimer.isRunning() ? HIGH : LOW);
     digitalWrite(m_pins.red, m_redTimer.isRunning() ? HIGH : LOW);
     updateBuzzer();
 }
 
+void Indicator::setUnlocked(bool unlocked) {
+    digitalWrite(m_pins.green, unlocked ? HIGH : LOW);
+}
+
 void Indicator::showGranted() {
     m_redTimer.stop();
-    m_greenTimer.start(config::INDICATION_DURATION_MS);
     startBeeps(GRANTED_PATTERN);
 }
 
 void Indicator::showDenied() {
-    m_greenTimer.stop();
-    m_redTimer.start(config::INDICATION_DURATION_MS);
+    m_redTimer.start(config::ALERT_DURATION_MS);
     startBeeps(DENIED_PATTERN);
 }
 
 void Indicator::showError() {
-    m_greenTimer.stop();
-    m_redTimer.start(config::INDICATION_DURATION_MS);
+    m_redTimer.start(config::ALERT_DURATION_MS);
     startBeeps(ERROR_PATTERN);
 }
 

@@ -35,7 +35,7 @@ constexpr uint8_t RELAY_PIN = 33;
 
 constexpr uint32_t UNLOCK_DURATION_MS = 3000;
 constexpr uint32_t MAX_UNLOCK_DURATION_MS = 10000;
-constexpr uint32_t INDICATION_DURATION_MS = 1500;
+constexpr uint32_t ALERT_DURATION_MS = 1500;
 constexpr uint32_t CARD_COOLDOWN_MS = 2000;
 constexpr uint32_t COMMAND_POLL_INTERVAL_MS = 2000;
 constexpr uint32_t COMMAND_BACKOFF_MS = 5000;
