@@ -5,7 +5,7 @@ ESP32 firmware for the RFID access control course project.
 ## Build
 
 ```bash
-cp .env.example .env
+cp include/Secrets.example.h include/Secrets.h
 # fill in the Wi-Fi credentials, server address and device key
 pio run
 pio run -t upload
@@ -19,11 +19,10 @@ PlatformIO project: `rfid-access-firmware`. Toolchain: pioarduino, Arduino-ESP32
 
 ## Configuration
 
-`include/Secrets.h` is generated from `.env` by `scripts/generate_secrets.py` at build time.
-`.env` and `Secrets.h` are ignored by git.
+`include/Secrets.h` is a local file ignored by git; copy `Secrets.example.h` and fill it in.
 
-`RFID_SERVER_URL` is the fallback static URL.
-When `RFID_MDNS_HOST` is set, the firmware resolves it on every Wi-Fi connection and every five minutes, and falls back to the static URL if resolution fails.
+`baseUrl` is the fallback static URL.
+When `mdnsHost` is set, the firmware resolves it on every Wi-Fi connection and every five minutes, and falls back to the static URL if resolution fails.
 
 If mDNS resolution fails with `ip=0.0.0.0`, check the host's Wi-Fi TX checksum offload.
 On `iwlwifi`, `ethtool -K <iface> tx-checksum-ipv4 off` fixes bad UDP checksums for multicast.

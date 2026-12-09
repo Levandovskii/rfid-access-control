@@ -4,5 +4,4 @@
 cmake-build-*/
 CMakeListsPrivate.txt
 include/Secrets.h
-.env
 __pycache__/
