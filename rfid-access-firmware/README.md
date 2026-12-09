@@ -12,6 +12,9 @@ pio run -t upload
 pio device monitor
 ```
 
+The monitor attaches to the running board and does not reset it.
+Press `EN` after opening the monitor to see the boot log.
+
 PlatformIO project: `rfid-access-firmware`. Toolchain: pioarduino, Arduino-ESP32 3.x, C++20.
 
 ## Configuration
