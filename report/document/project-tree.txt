@@ -17,8 +17,6 @@ rfid-access-firmware
 │   └── WifiConnection.h
 ├── platformio.ini
 ├── README.md
-├── scripts
-│   └── generate_secrets.py
 └── src
     ├── AccessCache.cpp
     ├── AccessController.cpp
@@ -99,4 +97,4 @@ rfid-access-server
         ├── RfidAccess.Server.Tests.csproj
         └── UidNormalizerTests.cs
 
-19 directories, 81 files
+18 directories, 80 files
