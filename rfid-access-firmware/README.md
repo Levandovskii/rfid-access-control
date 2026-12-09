@@ -25,6 +25,9 @@ PlatformIO project: `rfid-access-firmware`. Toolchain: pioarduino, Arduino-ESP32
 `RFID_SERVER_URL` is the fallback static URL.
 When `RFID_MDNS_HOST` is set, the firmware resolves it on every Wi-Fi connection and every five minutes, and falls back to the static URL if resolution fails.
 
+If mDNS resolution fails with `ip=0.0.0.0`, check the host's Wi-Fi TX checksum offload.
+On `iwlwifi`, `ethtool -K <iface> tx-checksum-ipv4 off` fixes bad UDP checksums for multicast.
+
 ## Architecture
 
 Two FreeRTOS tasks:
