@@ -18,9 +18,9 @@ void WifiConnection::update() {
     if (connected != m_wasConnected) {
         m_wasConnected = connected;
         if (connected) {
-            ESP_LOGI("wifi", "connected ip=%s", WiFi.localIP().toString().c_str());
+            ESP_LOGI("wifi-client", "connected ip=%s", WiFi.localIP().toString().c_str());
         } else {
-            ESP_LOGW("wifi", "disconnected");
+            ESP_LOGW("wifi-client", "disconnected");
         }
     }
     if (connected || !m_retryInterval.isDue()) {

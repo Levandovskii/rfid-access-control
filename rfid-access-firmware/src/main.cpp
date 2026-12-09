@@ -76,6 +76,13 @@ bool createQueues() {
 
 void setup() {
     Serial.begin(115200);
+    esp_log_level_set("main", ESP_LOG_INFO);
+    esp_log_level_set("rfid", ESP_LOG_INFO);
+    esp_log_level_set("wifi-client", ESP_LOG_INFO);
+    esp_log_level_set("net", ESP_LOG_INFO);
+    esp_log_level_set("access", ESP_LOG_INFO);
+    esp_log_level_set("cache", ESP_LOG_INFO);
+    esp_log_level_set("journal", ESP_LOG_INFO);
     lock.begin();
 
     if (!createQueues()) {
