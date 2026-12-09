@@ -23,10 +23,15 @@ ApiClient::ApiClient(const ServerSettings& settings)
 }
 
 void ApiClient::resolveServer() {
-    const char* host = m_settings.mdnsHost;
-    if (host == nullptr || host[0] == '\0') {
+    const char* configured = m_settings.mdnsHost;
+    if (configured == nullptr || configured[0] == '\0') {
         m_baseUrl = m_settings.baseUrl;
         return;
+    }
+    const String host(configured);
+    String bare = host;
+    if (bare.endsWith(".local")) {
+        bare = bare.substring(0, bare.length() - 6);
     }
 
     if (!m_mdnsStarted) {
@@ -38,9 +43,13 @@ void ApiClient::resolveServer() {
         }
     }
 
-    const IPAddress address = MDNS.queryHost(host, 500);
+    IPAddress address = MDNS.queryHost(bare.c_str(), 500);
+    if ((address[0] == 0 || address[0] == 127) && bare != host) {
+        address = MDNS.queryHost(host.c_str(), 500);
+    }
     if (address[0] == 0 || address[0] == 127) {
-        ESP_LOGW("net", "mdns unusable address host=%s, using fallback", host);
+        ESP_LOGW("net", "mdns unusable address host=%s ip=%s, using fallback", host.c_str(),
+                 address.toString().c_str());
         m_baseUrl = m_settings.baseUrl;
         return;
     }
@@ -52,7 +61,7 @@ void ApiClient::resolveServer() {
                   static_cast<unsigned>(address[2]), static_cast<unsigned>(address[3]),
                   static_cast<unsigned>(port));
     m_baseUrl = buffer;
-    ESP_LOGI("net", "mdns resolved host=%s url=%s", host, m_baseUrl.c_str());
+    ESP_LOGI("net", "mdns resolved host=%s url=%s", host.c_str(), m_baseUrl.c_str());
 }
 
 CheckResult ApiClient::checkAccess(const String& uid) {
