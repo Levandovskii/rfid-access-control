@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
-constexpr std::size_t ACCESS_LIST_MAX = 128;
+constexpr std::size_t ACCESS_LIST_MAX = 256;
 constexpr std::size_t HASH_SIZE = 32;
 
 struct AccessListData {

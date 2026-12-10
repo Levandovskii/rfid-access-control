@@ -12,9 +12,11 @@ public class CommandService(AppDbContext db, ILogger<CommandService> logger)
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var command = await db.Commands
             .FromSql($"""
-                SELECT * FROM "Commands"
-                WHERE "DeviceId" = {device.Id} AND "IssuedAtUtc" IS NULL
-                ORDER BY "Id"
+                SELECT * FROM "commands"
+                WHERE "device_id" = {device.Id}
+                  AND "issued_at_utc" IS NULL
+                  AND "expires_at_utc" > now()
+                ORDER BY "id"
                 FOR UPDATE SKIP LOCKED
                 LIMIT 1
                 """)
@@ -37,6 +39,7 @@ public class CommandService(AppDbContext db, ILogger<CommandService> logger)
         int durationMs,
         CancellationToken cancellationToken)
     {
+        var now = DateTimeOffset.UtcNow;
         var pending = await db.Commands
             .OrderBy(entry => entry.Id)
             .FirstOrDefaultAsync(
@@ -44,7 +47,7 @@ public class CommandService(AppDbContext db, ILogger<CommandService> logger)
                     && entry.Type == "open"
                     && entry.IssuedAtUtc == null,
                 cancellationToken);
-        if (pending is not null)
+        if (pending is not null && pending.ExpiresAtUtc is not null && pending.ExpiresAtUtc > now)
         {
             logger.LogInformation(
                 "open command device={DeviceId} command={CommandId} durationMs={DurationMs} reused=true",
@@ -53,13 +56,23 @@ public class CommandService(AppDbContext db, ILogger<CommandService> logger)
                 pending.DurationMs);
             return pending;
         }
+        if (pending is not null)
+        {
+            pending.IssuedAtUtc = now;
+            await db.SaveChangesAsync(cancellationToken);
+            logger.LogInformation(
+                "open command device={DeviceId} command={CommandId} expired=true",
+                device.PublicId,
+                pending.Id);
+        }
 
         var command = new Command
         {
             DeviceId = device.Id,
             Type = "open",
             DurationMs = durationMs,
-            CreatedAtUtc = DateTimeOffset.UtcNow,
+            CreatedAtUtc = now,
+            ExpiresAtUtc = now.AddSeconds(30),
         };
         db.Commands.Add(command);
         try

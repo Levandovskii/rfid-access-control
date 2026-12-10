@@ -8,5 +8,6 @@ public class Command
     public string Type { get; set; } = string.Empty;
     public int DurationMs { get; set; }
     public DateTimeOffset CreatedAtUtc { get; set; }
+    public DateTimeOffset? ExpiresAtUtc { get; set; }
     public DateTimeOffset? IssuedAtUtc { get; set; }
 }

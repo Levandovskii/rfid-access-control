@@ -7,7 +7,7 @@ namespace RfidAccess.Server.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     private static readonly byte[] _deviceKeyHash =
-        Convert.FromHexString("7E9F8FD111802BE56C379D597842E29B2CEBD35FF2133D431A49FA556A18704E");
+        Convert.FromHexString("80E9CC9950262D3718E89F4574F2F2A8742DEA2AF97E371E6145B9E85F90B2D8");
 
     public DbSet<User> Users => Set<User>();
     public DbSet<Card> Cards => Set<Card>();
@@ -53,6 +53,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(accessEvent => accessEvent.Source).HasMaxLength(16).IsRequired();
             entity.Property(accessEvent => accessEvent.DeviceBootId).HasMaxLength(16);
             entity.HasIndex(accessEvent => new { accessEvent.DeviceId, accessEvent.CreatedAtUtc });
+            entity.HasIndex(accessEvent => accessEvent.CreatedAtUtc);
             entity.HasIndex(accessEvent => new
             {
                 accessEvent.DeviceId,
@@ -60,7 +61,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 accessEvent.DeviceEventId,
             })
                 .IsUnique()
-                .HasFilter("\"DeviceEventId\" IS NOT NULL");
+                .HasFilter("\"device_event_id\" IS NOT NULL");
             entity.HasOne(accessEvent => accessEvent.Device)
                 .WithMany()
                 .HasForeignKey(accessEvent => accessEvent.DeviceId)
@@ -79,9 +80,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             entity.Property(command => command.Type).HasMaxLength(16).IsRequired();
             entity.HasIndex(command => new { command.DeviceId, command.IssuedAtUtc });
+            entity.HasIndex(command => command.IssuedAtUtc);
             entity.HasIndex(command => new { command.DeviceId, command.Type })
                 .IsUnique()
-                .HasFilter("\"IssuedAtUtc\" IS NULL AND \"Type\" = 'open'");
+                .HasFilter("\"issued_at_utc\" IS NULL AND \"type\" = 'open'");
             entity.HasOne(command => command.Device)
                 .WithMany(device => device.Commands)
                 .HasForeignKey(command => command.DeviceId)

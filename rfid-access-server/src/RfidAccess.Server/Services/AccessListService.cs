@@ -10,7 +10,7 @@ public sealed record AccessListResult(bool NotModified, bool TooMany, AccessList
 
 public class AccessListService(AppDbContext db)
 {
-    public const int MaxCards = 128;
+    public const int MaxCards = 256;
 
     public async Task<AccessListResult> GetAsync(
         Device device,

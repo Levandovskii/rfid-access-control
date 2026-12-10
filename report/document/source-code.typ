@@ -12,11 +12,15 @@
 
 #source-text(path("../../rfid-access-firmware/include/AppMessages.h"), "Файл AppMessages.h")
 
+#source-text(path("../../rfid-access-firmware/include/CacheBlob.h"), "Файл CacheBlob.h")
+
 #source-text(path("../../rfid-access-firmware/include/Config.h"), "Файл Config.h")
 
 #source-text(path("../../rfid-access-firmware/include/Crypto.h"), "Файл Crypto.h")
 
 #source-text(path("../../rfid-access-firmware/include/Indicator.h"), "Файл Indicator.h")
+
+#source-text(path("../../rfid-access-firmware/include/JournalCore.h"), "Файл JournalCore.h")
 
 #source-text(path("../../rfid-access-firmware/include/Lock.h"), "Файл Lock.h")
 
@@ -36,9 +40,13 @@
 
 #source-text(path("../../rfid-access-firmware/src/ApiClient.cpp"), "Файл ApiClient.cpp")
 
+#source-text(path("../../rfid-access-firmware/src/CacheBlob.cpp"), "Файл CacheBlob.cpp")
+
 #source-text(path("../../rfid-access-firmware/src/Crypto.cpp"), "Файл Crypto.cpp")
 
 #source-text(path("../../rfid-access-firmware/src/Indicator.cpp"), "Файл Indicator.cpp")
+
+#source-text(path("../../rfid-access-firmware/src/JournalCore.cpp"), "Файл JournalCore.cpp")
 
 #source-text(path("../../rfid-access-firmware/src/Lock.cpp"), "Файл Lock.cpp")
 

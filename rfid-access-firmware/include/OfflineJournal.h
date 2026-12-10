@@ -6,34 +6,14 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 
-#include "AppMessages.h"
-
-enum class OfflineDecision : uint8_t {
-    ALLOWED,
-    DENIED,
-    ERROR,
-};
-
-enum class OfflineReason : uint8_t {
-    LOCAL_ALLOWED,
-    UNKNOWN_UID,
-    CACHE_UNAVAILABLE,
-};
-
-struct OfflineEvent {
-    uint32_t eventId;
-    uint32_t uptimeMs;
-    char uid[UID_TEXT_CAPACITY];
-    OfflineDecision decision;
-    OfflineReason reason;
-};
+#include "JournalCore.h"
 
 const char* offlineDecisionName(OfflineDecision decision);
 const char* offlineReasonName(OfflineReason reason);
 
 class OfflineJournal {
   public:
-    static constexpr std::size_t CAPACITY = 64;
+    static constexpr std::size_t CAPACITY = JournalRing::CAPACITY;
 
     void begin();
     void add(const char* uid, OfflineDecision decision, OfflineReason reason);
@@ -44,10 +24,7 @@ class OfflineJournal {
 
   private:
     mutable SemaphoreHandle_t m_mutex = nullptr;
-    OfflineEvent m_events[CAPACITY] = {};
-    std::size_t m_head = 0;
-    std::size_t m_count = 0;
+    JournalRing m_ring;
     bool m_overflowReported = false;
-    uint32_t m_nextEventId = 1;
     char m_bootId[17] = {};
 };

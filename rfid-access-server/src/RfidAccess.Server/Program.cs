@@ -13,11 +13,14 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Connection string 'Default' is not configured.");
 
-builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddDbContext<AppDbContext>(options => options
+    .UseNpgsql(connectionString)
+    .UseSnakeCaseNamingConvention());
 builder.Services.AddScoped<AccessService>();
 builder.Services.AddScoped<AccessListService>();
 builder.Services.AddScoped<CommandService>();
 builder.Services.AddScoped<DeviceEventService>();
+builder.Services.AddHostedService<AccessEventRetentionService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {

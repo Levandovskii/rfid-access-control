@@ -10,7 +10,7 @@ constexpr ServerSettings SERVER{
     .mdnsHost = "server.local",
     .port = 5155,
     .deviceId = "door-1",
-    .apiKey = "dev-key",
+    .apiKey = "change-me",
 };
 
 }

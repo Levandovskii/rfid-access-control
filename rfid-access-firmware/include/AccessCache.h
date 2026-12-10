@@ -9,6 +9,7 @@
 #include <freertos/semphr.h>
 
 #include "AccessList.h"
+#include "CacheBlob.h"
 
 enum class CacheResult : uint8_t {
     ALLOWED,
@@ -25,9 +26,6 @@ class AccessCache {
     void versionHex(char* out, std::size_t size);
 
   private:
-    static constexpr std::size_t HEADER_SIZE = 76;
-    static constexpr std::size_t BLOB_SIZE = HEADER_SIZE + ACCESS_LIST_MAX * HASH_SIZE;
-
     bool loadSlot(uint8_t slot);
     bool saveSlot(uint8_t slot, const AccessListData& list);
 
@@ -35,11 +33,11 @@ class AccessCache {
     Preferences m_preferences;
     bool m_preferencesOpen = false;
     char m_deviceId[51] = {};
-    uint8_t m_deviceIdHash[HASH_SIZE] = {};
+    std::array<uint8_t, HASH_SIZE> m_deviceIdHash{};
     std::array<std::array<uint8_t, HASH_SIZE>, ACCESS_LIST_MAX> m_hashes[2]{};
-    std::array<uint8_t, BLOB_SIZE> m_blob{};
+    std::array<uint8_t, cache_blob::MAX_BLOB_SIZE> m_blob{};
     std::size_t m_counts[2] = {};
-    uint8_t m_version[HASH_SIZE] = {};
+    std::array<uint8_t, HASH_SIZE> m_version{};
     uint8_t m_active = 0;
     bool m_loaded = false;
 };

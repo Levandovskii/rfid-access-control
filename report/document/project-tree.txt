@@ -5,9 +5,11 @@ rfid-access-firmware
 │   ├── AccessList.h
 │   ├── ApiClient.h
 │   ├── AppMessages.h
+│   ├── CacheBlob.h
 │   ├── Config.h
 │   ├── Crypto.h
 │   ├── Indicator.h
+│   ├── JournalCore.h
 │   ├── Lock.h
 │   ├── NetworkService.h
 │   ├── OfflineJournal.h
@@ -15,21 +17,29 @@ rfid-access-firmware
 │   ├── Secrets.example.h
 │   ├── Timer.h
 │   └── WifiConnection.h
+├── partitions.csv
 ├── platformio.ini
 ├── README.md
-└── src
-    ├── AccessCache.cpp
-    ├── AccessController.cpp
-    ├── ApiClient.cpp
-    ├── Crypto.cpp
-    ├── Indicator.cpp
-    ├── Lock.cpp
-    ├── main.cpp
-    ├── NetworkService.cpp
-    ├── OfflineJournal.cpp
-    ├── RfidReader.cpp
-    ├── Timer.cpp
-    └── WifiConnection.cpp
+├── src
+│   ├── AccessCache.cpp
+│   ├── AccessController.cpp
+│   ├── ApiClient.cpp
+│   ├── CacheBlob.cpp
+│   ├── Crypto.cpp
+│   ├── Indicator.cpp
+│   ├── JournalCore.cpp
+│   ├── Lock.cpp
+│   ├── main.cpp
+│   ├── NetworkService.cpp
+│   ├── OfflineJournal.cpp
+│   ├── RfidReader.cpp
+│   ├── Timer.cpp
+│   └── WifiConnection.cpp
+└── test
+    ├── test_cache_blob
+    │   └── test_cache_blob.cpp
+    └── test_journal_ring
+        └── test_journal_ring.cpp
 rfid-access-server
 ├── Directory.Build.props
 ├── dotnet-tools.json
@@ -37,7 +47,6 @@ rfid-access-server
 ├── RfidAccess.Server.slnx
 ├── src
 │   └── RfidAccess.Server
-│       ├── appsettings.Development.json
 │       ├── appsettings.json
 │       ├── Auth
 │       │   ├── AdminAuthenticator.cs
@@ -66,6 +75,10 @@ rfid-access-server
 │       │       ├── 20261201214107_OfflineEvents.Designer.cs
 │       │       ├── 20261202202012_PendingOpenCommandIndex.cs
 │       │       ├── 20261202202012_PendingOpenCommandIndex.Designer.cs
+│       │       ├── 20261209193547_SnakeCaseAndRetention.cs
+│       │       ├── 20261209193547_SnakeCaseAndRetention.Designer.cs
+│       │       ├── 20261209234824_RotateDeviceKey.cs
+│       │       ├── 20261209234824_RotateDeviceKey.Designer.cs
 │       │       └── AppDbContextModelSnapshot.cs
 │       ├── Domain
 │       │   ├── AccessEvent.cs
@@ -84,6 +97,7 @@ rfid-access-server
 │       ├── RfidAccess.Server.csproj
 │       ├── RfidAccess.Server.http
 │       ├── Services
+│       │   ├── AccessEventRetentionService.cs
 │       │   ├── AccessListHasher.cs
 │       │   ├── AccessListService.cs
 │       │   ├── AccessService.cs
@@ -94,7 +108,14 @@ rfid-access-server
 │           └── ApiDocumentationOperationFilter.cs
 └── tests
     └── RfidAccess.Server.Tests
+        ├── AccessListServiceTests.cs
+        ├── AccessServiceTests.cs
+        ├── AuthTests.cs
+        ├── CommandServiceTests.cs
+        ├── DatabaseFixture.cs
+        ├── DeviceEventServiceTests.cs
+        ├── RetentionServiceTests.cs
         ├── RfidAccess.Server.Tests.csproj
         └── UidNormalizerTests.cs
 
-18 directories, 80 files
+21 directories, 98 files

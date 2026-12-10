@@ -26,97 +26,126 @@ namespace RfidAccess.Server.Data.Migrations
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<bool>("Allowed")
-                        .HasColumnType("boolean");
+                        .HasColumnType("boolean")
+                        .HasColumnName("allowed");
 
                     b.Property<int?>("CardId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("card_id");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
 
                     b.Property<string>("DeviceBootId")
                         .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("device_boot_id");
 
                     b.Property<long?>("DeviceEventId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasColumnName("device_event_id");
 
                     b.Property<int>("DeviceId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("device_id");
 
                     b.Property<long?>("DeviceUptimeMs")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasColumnName("device_uptime_ms");
 
                     b.Property<string>("Reason")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("reason");
 
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("source");
 
                     b.Property<string>("Uid")
                         .IsRequired()
                         .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("uid");
 
                     b.Property<int?>("UserId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_access_events");
 
-                    b.HasIndex("CardId");
+                    b.HasIndex("CardId")
+                        .HasDatabaseName("ix_access_events_card_id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("CreatedAtUtc")
+                        .HasDatabaseName("ix_access_events_created_at_utc");
 
-                    b.HasIndex("DeviceId", "CreatedAtUtc");
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_access_events_user_id");
+
+                    b.HasIndex("DeviceId", "CreatedAtUtc")
+                        .HasDatabaseName("ix_access_events_device_id_created_at_utc");
 
                     b.HasIndex("DeviceId", "DeviceBootId", "DeviceEventId")
                         .IsUnique()
-                        .HasFilter("\"DeviceEventId\" IS NOT NULL");
+                        .HasDatabaseName("ix_access_events_device_id_device_boot_id_device_event_id")
+                        .HasFilter("\"device_event_id\" IS NOT NULL");
 
-                    b.ToTable("AccessEvents");
+                    b.ToTable("access_events", (string)null);
                 });
 
             modelBuilder.Entity("RfidAccess.Server.Domain.Card", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("DeviceId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("device_id");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
 
                     b.Property<string>("Uid")
                         .IsRequired()
                         .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("uid");
 
                     b.Property<int>("UserId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_cards");
 
-                    b.HasIndex("DeviceId");
+                    b.HasIndex("DeviceId")
+                        .HasDatabaseName("ix_cards_device_id");
 
                     b.HasIndex("Uid")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_cards_uid");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_cards_user_id");
 
-                    b.ToTable("Cards");
+                    b.ToTable("cards", (string)null);
 
                     b.HasData(
                         new
@@ -149,78 +178,102 @@ namespace RfidAccess.Server.Data.Migrations
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
 
                     b.Property<int>("DeviceId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("device_id");
 
                     b.Property<int>("DurationMs")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_ms");
+
+                    b.Property<DateTimeOffset?>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at_utc");
 
                     b.Property<DateTimeOffset?>("IssuedAtUtc")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("issued_at_utc");
 
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("type");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_commands");
 
-                    b.HasIndex("DeviceId", "IssuedAtUtc");
+                    b.HasIndex("IssuedAtUtc")
+                        .HasDatabaseName("ix_commands_issued_at_utc");
+
+                    b.HasIndex("DeviceId", "IssuedAtUtc")
+                        .HasDatabaseName("ix_commands_device_id_issued_at_utc");
 
                     b.HasIndex("DeviceId", "Type")
                         .IsUnique()
-                        .HasFilter("\"IssuedAtUtc\" IS NULL AND \"Type\" = 'open'");
+                        .HasDatabaseName("ix_commands_device_id_type")
+                        .HasFilter("\"issued_at_utc\" IS NULL AND \"type\" = 'open'");
 
-                    b.ToTable("Commands");
+                    b.ToTable("commands", (string)null);
                 });
 
             modelBuilder.Entity("RfidAccess.Server.Domain.Device", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<byte[]>("ApiKeyHash")
                         .IsRequired()
-                        .HasColumnType("bytea");
+                        .HasColumnType("bytea")
+                        .HasColumnName("api_key_hash");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
 
                     b.Property<string>("PublicId")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("public_id");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_devices");
 
                     b.HasIndex("ApiKeyHash")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_devices_api_key_hash");
 
                     b.HasIndex("PublicId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_devices_public_id");
 
-                    b.ToTable("Devices");
+                    b.ToTable("devices", (string)null);
 
                     b.HasData(
                         new
                         {
                             Id = 1,
-                            ApiKeyHash = new byte[] { 126, 159, 143, 209, 17, 128, 43, 229, 108, 55, 157, 89, 120, 66, 226, 155, 44, 235, 211, 95, 242, 19, 61, 67, 26, 73, 250, 85, 106, 24, 112, 78 },
+                            ApiKeyHash = new byte[] { 128, 233, 204, 153, 80, 38, 45, 55, 24, 232, 159, 69, 116, 242, 242, 168, 116, 45, 234, 42, 249, 126, 55, 30, 97, 69, 185, 232, 95, 144, 178, 216 },
                             IsActive = true,
                             Name = "Учебный стенд",
                             PublicId = "door-1"
@@ -231,21 +284,25 @@ namespace RfidAccess.Server.Data.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_users");
 
-                    b.ToTable("Users");
+                    b.ToTable("users", (string)null);
 
                     b.HasData(
                         new
@@ -267,18 +324,21 @@ namespace RfidAccess.Server.Data.Migrations
                     b.HasOne("RfidAccess.Server.Domain.Card", "Card")
                         .WithMany()
                         .HasForeignKey("CardId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_access_events_cards_card_id");
 
                     b.HasOne("RfidAccess.Server.Domain.Device", "Device")
                         .WithMany()
                         .HasForeignKey("DeviceId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_access_events_devices_device_id");
 
                     b.HasOne("RfidAccess.Server.Domain.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_access_events_users_user_id");
 
                     b.Navigation("Card");
 
@@ -293,13 +353,15 @@ namespace RfidAccess.Server.Data.Migrations
                         .WithMany("Cards")
                         .HasForeignKey("DeviceId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_cards_devices_device_id");
 
                     b.HasOne("RfidAccess.Server.Domain.User", "User")
                         .WithMany("Cards")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_cards_users_user_id");
 
                     b.Navigation("Device");
 
@@ -312,7 +374,8 @@ namespace RfidAccess.Server.Data.Migrations
                         .WithMany("Commands")
                         .HasForeignKey("DeviceId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_commands_devices_device_id");
 
                     b.Navigation("Device");
                 });

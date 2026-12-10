@@ -1,7 +1,5 @@
 #include "OfflineJournal.h"
 
-#include <algorithm>
-#include <cstdio>
 #include <cstring>
 
 #include <Arduino.h>
@@ -35,7 +33,7 @@ const char* offlineReasonName(OfflineReason reason) {
 void OfflineJournal::begin() {
     m_mutex = xSemaphoreCreateMutex();
     const uint64_t value = (static_cast<uint64_t>(esp_random()) << 32) | esp_random();
-    std::snprintf(m_bootId, sizeof(m_bootId), "%016llx", static_cast<unsigned long long>(value));
+    formatBootId(value, m_bootId, sizeof(m_bootId));
 }
 
 void OfflineJournal::add(const char* uid, OfflineDecision decision, OfflineReason reason) {
@@ -43,24 +41,11 @@ void OfflineJournal::add(const char* uid, OfflineDecision decision, OfflineReaso
         return;
     }
 
-    if (m_count == CAPACITY) {
-        if (!m_overflowReported) {
-            ESP_LOGW("journal", "overflow dropping oldest events");
-            m_overflowReported = true;
-        }
-        m_head = (m_head + 1) % CAPACITY;
-        --m_count;
+    const JournalAddStatus status = m_ring.add(millis(), uid, decision, reason);
+    if (status == JournalAddStatus::STORED_DROPPED_OLDEST && !m_overflowReported) {
+        ESP_LOGW("journal", "overflow dropping oldest events");
+        m_overflowReported = true;
     }
-
-    const std::size_t index = (m_head + m_count) % CAPACITY;
-    OfflineEvent& event = m_events[index];
-    event.eventId = m_nextEventId++;
-    event.uptimeMs = millis();
-    std::strncpy(event.uid, uid, UID_TEXT_CAPACITY - 1);
-    event.uid[UID_TEXT_CAPACITY - 1] = '\0';
-    event.decision = decision;
-    event.reason = reason;
-    ++m_count;
     xSemaphoreGive(m_mutex);
 }
 
@@ -70,10 +55,7 @@ std::size_t OfflineJournal::snapshot(OfflineEvent* out, std::size_t max) const {
         return 0;
     }
 
-    const std::size_t count = std::min(max, m_count);
-    for (std::size_t i = 0; i < count; ++i) {
-        out[i] = m_events[(m_head + i) % CAPACITY];
-    }
+    const std::size_t count = m_ring.snapshot(out, max);
     xSemaphoreGive(m_mutex);
     return count;
 }
@@ -83,11 +65,8 @@ void OfflineJournal::ackThrough(uint32_t lastEventId) {
         return;
     }
 
-    while (m_count > 0 && m_events[m_head].eventId <= lastEventId) {
-        m_head = (m_head + 1) % CAPACITY;
-        --m_count;
-    }
-    if (m_count < CAPACITY) {
+    m_ring.ackThrough(lastEventId);
+    if (m_ring.size() < CAPACITY) {
         m_overflowReported = false;
     }
     xSemaphoreGive(m_mutex);
@@ -97,7 +76,7 @@ bool OfflineJournal::hasEvents() const {
     if (m_mutex == nullptr || xSemaphoreTake(m_mutex, pdMS_TO_TICKS(10)) != pdTRUE) {
         return false;
     }
-    const bool hasEvents = m_count > 0;
+    const bool hasEvents = m_ring.hasEvents();
     xSemaphoreGive(m_mutex);
     return hasEvents;
 }

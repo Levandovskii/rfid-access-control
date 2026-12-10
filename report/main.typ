@@ -64,8 +64,8 @@
 ) <db-er>
 
 #figure(
-  image("document/images/pgadmin-er.png", width: 100%),
-  caption: [ER-диаграмма базы данных в pgAdmin],
+  image("document/images/erd-rfid-access.png", width: 100%),
+  caption: [ER-диаграмма базы данных],
 ) <fig-er>
 
 #appendix(

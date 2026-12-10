@@ -45,6 +45,7 @@ constexpr uint32_t ACCESS_RESPONSE_TIMEOUT_MS = 8000;
 constexpr uint32_t WIFI_RETRY_INTERVAL_MS = 10000;
 constexpr uint16_t HTTP_CONNECT_TIMEOUT_MS = 2000;
 constexpr uint16_t HTTP_TIMEOUT_MS = 3000;
+constexpr uint32_t TASK_WDT_TIMEOUT_MS = 10000;
 constexpr uint32_t CONTROL_TASK_PERIOD_MS = 10;
 constexpr uint32_t NETWORK_TASK_PERIOD_MS = 20;
 

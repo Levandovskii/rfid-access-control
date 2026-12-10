@@ -5,43 +5,13 @@
 #include <cstring>
 
 #include <Arduino.h>
-#include <esp_crc.h>
 #include <esp_log.h>
 
 #include "Crypto.h"
 
-namespace {
-
-constexpr uint32_t MAGIC = 0x52464944;
-constexpr uint16_t FORMAT_VERSION = 1;
-
-uint16_t readU16(const uint8_t* data, std::size_t offset) {
-    return static_cast<uint16_t>(data[offset]) | static_cast<uint16_t>(data[offset + 1] << 8);
-}
-
-uint32_t readU32(const uint8_t* data, std::size_t offset) {
-    return static_cast<uint32_t>(data[offset]) | (static_cast<uint32_t>(data[offset + 1]) << 8) |
-           (static_cast<uint32_t>(data[offset + 2]) << 16) |
-           (static_cast<uint32_t>(data[offset + 3]) << 24);
-}
-
-void writeU16(uint8_t* data, std::size_t offset, uint16_t value) {
-    data[offset] = static_cast<uint8_t>(value & 0xFF);
-    data[offset + 1] = static_cast<uint8_t>((value >> 8) & 0xFF);
-}
-
-void writeU32(uint8_t* data, std::size_t offset, uint32_t value) {
-    data[offset] = static_cast<uint8_t>(value & 0xFF);
-    data[offset + 1] = static_cast<uint8_t>((value >> 8) & 0xFF);
-    data[offset + 2] = static_cast<uint8_t>((value >> 16) & 0xFF);
-    data[offset + 3] = static_cast<uint8_t>((value >> 24) & 0xFF);
-}
-
-} // namespace
-
 void AccessCache::begin(const char* deviceId) {
     std::strncpy(m_deviceId, deviceId, sizeof(m_deviceId) - 1);
-    crypto::sha256DeviceId(m_deviceId, m_deviceIdHash);
+    crypto::sha256DeviceId(m_deviceId, m_deviceIdHash.data());
     m_mutex = xSemaphoreCreateMutex();
     if (m_mutex == nullptr) {
         ESP_LOGE("cache", "mutex creation failed");
@@ -120,20 +90,20 @@ bool AccessCache::replace(const AccessListData& list) {
     if (!saveSlot(next, list)) {
         return false;
     }
+    if (m_preferencesOpen && m_preferences.putUChar("active", next) != 1) {
+        ESP_LOGE("cache", "active slot marker write failed slot=%u", static_cast<unsigned>(next));
+        return false;
+    }
 
     if (xSemaphoreTake(m_mutex, pdMS_TO_TICKS(50)) != pdTRUE) {
         return false;
     }
     std::memcpy(m_hashes[next].data(), list.hashes.data(), list.count * HASH_SIZE);
     m_counts[next] = list.count;
-    std::memcpy(m_version, list.version.data(), HASH_SIZE);
+    std::memcpy(m_version.data(), list.version.data(), HASH_SIZE);
     m_active = next;
     m_loaded = true;
     xSemaphoreGive(m_mutex);
-
-    if (m_preferencesOpen) {
-        m_preferences.putUChar("active", next);
-    }
     return true;
 }
 
@@ -151,7 +121,7 @@ void AccessCache::versionHex(char* out, std::size_t size) {
         return;
     }
     if (m_loaded) {
-        crypto::bytesToHex(m_version, HASH_SIZE, out, size);
+        crypto::bytesToHex(m_version.data(), HASH_SIZE, out, size);
     } else if (size > 0) {
         out[0] = '\0';
     }
@@ -165,53 +135,21 @@ bool AccessCache::loadSlot(uint8_t slot) {
 
     const char* key = slot == 0 ? "list_a" : "list_b";
     const std::size_t size = m_preferences.getBytes(key, m_blob.data(), m_blob.size());
-    if (size < HEADER_SIZE) {
-        return false;
-    }
-
-    if (readU32(m_blob.data(), 0) != MAGIC || readU16(m_blob.data(), 4) != FORMAT_VERSION) {
-        return false;
-    }
-    const std::size_t count = readU16(m_blob.data(), 6);
-    if (count > ACCESS_LIST_MAX || size != HEADER_SIZE + count * HASH_SIZE) {
-        return false;
-    }
-    if (std::memcmp(m_blob.data() + 8, m_deviceIdHash, HASH_SIZE) != 0) {
-        return false;
-    }
-
-    const uint32_t storedCrc = readU32(m_blob.data(), 72);
-    uint32_t crc = esp_crc32_le(0, m_blob.data(), 72);
-    crc = esp_crc32_le(crc, m_blob.data() + HEADER_SIZE, count * HASH_SIZE);
-    if (crc != storedCrc) {
-        return false;
-    }
-
-    std::memcpy(m_hashes[slot].data(), m_blob.data() + HEADER_SIZE, count * HASH_SIZE);
-    m_counts[slot] = count;
-    std::memcpy(m_version, m_blob.data() + 40, HASH_SIZE);
-    return true;
+    return cache_blob::decode(
+        m_blob.data(), size, m_deviceIdHash, m_version, m_hashes[slot], m_counts[slot]);
 }
 
 bool AccessCache::saveSlot(uint8_t slot, const AccessListData& list) {
-    if (!m_preferencesOpen || slot > 1 || list.count > ACCESS_LIST_MAX) {
+    if (!m_preferencesOpen || slot > 1) {
         return false;
     }
 
-    writeU32(m_blob.data(), 0, MAGIC);
-    writeU16(m_blob.data(), 4, FORMAT_VERSION);
-    writeU16(m_blob.data(), 6, static_cast<uint16_t>(list.count));
-    std::memcpy(m_blob.data() + 8, m_deviceIdHash, HASH_SIZE);
-    std::memcpy(m_blob.data() + 40, list.version.data(), HASH_SIZE);
-    if (list.count > 0) {
-        std::memcpy(m_blob.data() + HEADER_SIZE, list.hashes.data(), list.count * HASH_SIZE);
+    const std::size_t size = cache_blob::encode(
+        m_deviceIdHash, list.version, list.hashes, list.count, m_blob.data(), m_blob.size());
+    if (size == 0) {
+        return false;
     }
 
-    uint32_t crc = esp_crc32_le(0, m_blob.data(), 72);
-    crc = esp_crc32_le(crc, m_blob.data() + HEADER_SIZE, list.count * HASH_SIZE);
-    writeU32(m_blob.data(), 72, crc);
-
     const char* key = slot == 0 ? "list_a" : "list_b";
-    return m_preferences.putBytes(key, m_blob.data(), HEADER_SIZE + list.count * HASH_SIZE) ==
-           HEADER_SIZE + list.count * HASH_SIZE;
+    return m_preferences.putBytes(key, m_blob.data(), size) == size;
 }
