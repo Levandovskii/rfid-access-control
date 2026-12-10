@@ -124,7 +124,7 @@
       top-edge: "ascender",
       bottom-edge: "descender",
       font: (
-        "Times New Roman",
+        "GOST type B",
       ),
       fallback: true,
       style: "italic",

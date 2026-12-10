@@ -52,6 +52,13 @@ jobs:
           fc-cache -f
           typst fonts | grep -i "Times New Roman"
 
+      - name: Install GOST type B
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/artemious3/bsuir_typst/b9e186318f94191086e919e624a1e710bf5db0f7/fonts/GOSTTypeB-italic.ttf" -o /tmp/GOSTTypeB-italic.ttf
+          sudo install -m 644 /tmp/GOSTTypeB-italic.ttf /usr/local/share/fonts/GOSTTypeB-italic.ttf
+          fc-cache -f
+          typst fonts | grep -i "GOST type B"
+
       - name: Build report
         run: typst compile --root . report/main.typ report/main.pdf
 
