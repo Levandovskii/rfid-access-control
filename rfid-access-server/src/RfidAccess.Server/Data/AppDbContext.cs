@@ -6,8 +6,9 @@ namespace RfidAccess.Server.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    private static readonly byte[] _deviceKeyHash =
-        Convert.FromHexString("80E9CC9950262D3718E89F4574F2F2A8742DEA2AF97E371E6145B9E85F90B2D8");
+    private static readonly byte[] _deviceKeyHash = Convert.FromHexString(
+        "80E9CC9950262D3718E89F4574F2F2A8"
+        + "742DEA2AF97E371E6145B9E85F90B2D8");
 
     public DbSet<User> Users => Set<User>();
     public DbSet<Card> Cards => Set<Card>();
