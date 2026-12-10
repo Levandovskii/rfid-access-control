@@ -52,12 +52,25 @@
 
 #include "document/project-tree.typ"
 
-#appendix(
-  "обязательное",
-  "Листинг исходного кода",
-) <source-code>
+#[
+  #set page(
+    margin: (inside: 3cm, outside: 1.5cm, top: 2cm, bottom: 2cm),
+    footer: context {
+      let number = counter(page).get().first()
+      if calc.odd(number) {
+        place(bottom + right, dy: -1cm + 7pt, counter(page).display())
+      } else {
+        place(bottom + left, dy: -1cm + 7pt, counter(page).display())
+      }
+    },
+  )
+  #appendix(
+    "обязательное",
+    "Листинг исходного кода",
+  ) <source-code>
 
-#include "document/source-code.typ"
+  #include "document/source-code.typ"
+]
 
 #appendix(
   "справочное",

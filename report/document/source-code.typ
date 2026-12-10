@@ -1,6 +1,6 @@
 #import "@preview/typo-stp:0.2.1": source-text
 
-#show raw: set text(size: 7.5pt, font: "Courier New")
+#show raw: set text(size: 10pt, font: "Courier New")
 
 #source-text(path("../../rfid-access-firmware/include/AccessCache.h"), "Файл AccessCache.h")
 
