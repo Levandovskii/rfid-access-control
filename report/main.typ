@@ -1,4 +1,5 @@
 #import "@preview/typo-stp:0.2.1": *
+#import "document/forms/list-of-documents.typ": lod
 
 
 #include "document/front-page.typ"
@@ -72,4 +73,6 @@
   "обязательное",
   "Ведомость документов",
 ) <document-register>
+
+#lod(path("documents.yml"))
 
