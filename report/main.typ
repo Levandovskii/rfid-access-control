@@ -74,5 +74,9 @@
   "Ведомость документов",
 ) <document-register>
 
-#lod(path("documents.yml"))
+#align(center)[
+  #scale(77%, reflow: true)[
+    #lod(path("documents.yml"))
+  ]
+]
 

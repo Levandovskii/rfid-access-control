@@ -70,7 +70,7 @@
       left-footer-cell[#config.developer], 
       [], 
       [], 
-      cell(rowspan: 5, text(size: 10pt, [#upper(config.title.join(linebreak())) \ #text(size:12pt)[#config.doc-type]])), 
+      cell(rowspan: 5, text(size: 10pt, [#upper(config.title.join(linebreak())) \ #text(size:10pt)[#config.doc-type]])), 
       cell(colspan: 3)[Лит.], 
       [Лист], 
       [Листов],

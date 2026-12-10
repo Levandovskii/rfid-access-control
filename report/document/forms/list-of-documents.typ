@@ -109,12 +109,9 @@
   left-table-config: (:),
   footer-table-config: (:),
 ) = {
-  page(
-    width: 210mm,
-    height: 297mm,
-    margin: (left: 10mm, right: 5mm, top: 5mm, bottom: 0mm),
-    numbering: none,
-    footer: none,
+  block(
+    width: 195mm,
+    height: 292mm,
   )[
 
   
